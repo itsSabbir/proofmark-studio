@@ -31,6 +31,7 @@ try:  # pragma: no cover - env loading is best-effort
 except ImportError:
     pass
 
+from proofmark_studio import __version__
 from proofmark_studio import feature_flags as _flags
 from proofmark_studio import markdown_lite as _md
 from proofmark_studio import og_image as _og
@@ -147,7 +148,7 @@ def api_health() -> JSONResponse:
     return JSONResponse({
         "status": "ok",
         "service": "proofmark-studio",
-        "hub_version": "0.4.0",
+        "hub_version": __version__,
     })
 
 

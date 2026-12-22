@@ -1,6 +1,6 @@
 [project]
 name = "proofmark-studio"
-version = "0.2.0"
+version = "0.5.0"
 description = "Proofmark Studio hub page and launchpad for document workflow tools"
 authors = [{ name = "Sabbir Hossain", email = "hossain.sabbir17@gmail.com" }]
 readme = "README.md"
