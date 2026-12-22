@@ -190,6 +190,18 @@ def test_tagged_edit_keeps_structure_and_paint_order(editor: Page) -> None:
                for args, op in cleared.get_contents().operations)
 
 
+def test_tag_shared_with_artwork_stays_intact(editor: Page) -> None:
+    choose(editor, layered_pdf(shared_art=True))
+    editor.locator("#runs button").filter(has_text="Tagged line").click()
+    expect(editor.locator("#font")).to_be_disabled()
+    expect(editor.locator("#delete")).to_be_disabled()
+    editor.locator("#content").fill("Updated line")
+    editor.locator("#apply").click()
+    saved = downloaded(editor).pages[0]
+    assert "Updated line" in saved.extract_text()
+    assert [a[1]["/MCID"] for a, op in saved.get_contents().operations if op == b"BDC"] == [3]
+
+
 def test_browser_printed_pdf_groups_letters_and_preserves_tags(editor: Page) -> None:
     source = editor.context.browser.new_page()
     source.set_content(

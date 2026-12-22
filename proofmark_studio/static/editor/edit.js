@@ -241,7 +241,7 @@ export function verifyChange(change, after) {
   }
   const tagged = after.runs.filter(run => run.marks);
   requireValue(before.tagRefs.size === after.tagRefs.size &&
-    [...before.tagRefs].every(id => after.tagRefs.has(id)) &&
+    [...before.tagRefs.keys()].every(id => after.tagRefs.has(id)) &&
     change.tags.length === tagged.length && change.tags.every((original, i) =>
     original.tagId === tagged[i].tagId && original.marks === tagged[i].marks &&
     original.tagName === tagged[i].tagName &&

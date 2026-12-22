@@ -37,12 +37,14 @@ def sample_pdf(*, locked: bool = False, rotated: bool = False) -> bytes:
     return stream.getvalue()
 
 
-def layered_pdf() -> bytes:
+def layered_pdf(*, shared_art: bool = False) -> bytes:
     writer = PdfWriter(clone_from=io.BytesIO(sample_pdf()))
     page = writer.pages[0]
     words = DecodedStreamObject()
+    art = b"30 80 50 15 re f " if shared_art else b""
     words.set_data(
-        b"/P << /MCID 3 >> BDC BT /F1 14 Tf 40 410 Td (Tagged line) Tj ET EMC\n"
+        b"/P << /MCID 3 >> BDC BT /F1 14 Tf 40 410 Td (Tagged line) Tj ET "
+        + art + b"EMC\n"
         b"q 40 100 20 20 re W n BT /F1 14 Tf 40 105 Td (Clipped line) Tj ET Q\n"
     )
     overlay = DecodedStreamObject()

@@ -123,20 +123,21 @@ export function inspect(ctx, space) {
   try {
     requireValue(api.FPDFText_CountChars(textPage) <= MAX_CHARS, complex);
     const runs = [];
-    const tagRefs = new Set();
+    const tagRefs = new Map();
     let partial = false;
     for (let id = 0; id < total; id++) {
       const object = api.FPDFPage_GetObject(page, id);
       const kind = api.FPDFPageObj_GetType(object);
       if (kind === FORM) partial = true;
-      if (kind !== TEXT) continue;
+      // A marked span can also contain artwork or text excluded from editing.
       const tagId = api.FPDFPageObj_GetMarkedContentID(object);
-      if (tagId >= 0) tagRefs.add(tagId);
+      if (tagId >= 0) tagRefs.set(tagId, (tagRefs.get(tagId) ?? 0) + 1);
+      if (kind !== TEXT) continue;
       const run = readRun(ctx, {object, id, textPage, tagId}, space);
       if (run) runs.push(run);
       else partial = true;
     }
-    const lines = groupLines(runs);
+    const lines = groupLines(runs, tagRefs);
     requireValue(lines.length <= MAX_RUNS, complex);
     return {count, index, width: space.width, height: space.height, runs: lines, partial, tagRefs};
   } finally {

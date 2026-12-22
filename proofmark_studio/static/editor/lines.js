@@ -48,27 +48,22 @@ function append(line, run) {
   line.parts.push(run.id);
 }
 
-export function groupLines(items) {
+export function groupLines(items, tagRefs) {
   const lines = [];
-  const seen = new Map();
   let last;
   for (const item of items) {
     if (last && sameLine(last, item)) {
       append(lines[lines.length - 1], item);
     } else if (item.text.trim()) {
-      const line = {...item, box: {...item.box}, parts: [item.id]};
-      if (line.tagName) {
-        // A tag spanning several lines cannot be cloned for just one of them.
-        const prior = seen.get(line.tagId);
-        if (prior) prior.sharedTag = line.sharedTag = true;
-        seen.set(line.tagId, line);
-      }
-      lines.push(line);
+      lines.push({...item, box: {...item.box}, parts: [item.id]});
     } else {
       last = null;
       continue;
     }
     last = item;
+  }
+  for (const line of lines) {
+    if (line.tagName) line.sharedTag = tagRefs.get(line.tagId) > line.parts.length;
   }
   return lines;
 }
