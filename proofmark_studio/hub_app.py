@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import logging
 import os
 import socket
 import subprocess
@@ -56,6 +57,7 @@ KNOWN_PORTS = (8020, 8021, 8022, 8030, 8040)
 PACKAGE_ROOT = Path(__file__).resolve().parent
 STATIC_DIR = PACKAGE_ROOT / "static"
 HUB_INDEX = STATIC_DIR / "hub" / "index.html"
+EDITOR_INDEX = PACKAGE_ROOT / "editor.html"
 DOCS_DIR = PACKAGE_ROOT.parent / "docs"
 
 # ─── FastAPI app ──────────────────────────────────────────────────────────
@@ -76,6 +78,12 @@ SECURITY_HEADERS = {
         "object-src 'none'; base-uri 'self'; form-action 'self';"
     ),
 }
+EDITOR_WORKER_CSP = (
+    "default-src 'none'; "
+    "script-src 'self' 'wasm-unsafe-eval' blob:; "
+    "connect-src 'self' https://cdn.jsdelivr.net/npm/@embedpdf/pdfium@2.15.1/dist/; "
+    "object-src 'none'; base-uri 'none';"
+)
 
 
 @app.middleware("http")
@@ -83,6 +91,12 @@ async def security_middleware(request: Request, call_next):
     response = await call_next(request)
     for header, value in SECURITY_HEADERS.items():
         response.headers[header] = value
+    if request.url.path == "/static/editor/worker.js":
+        logging.info("[tool:edit] Applying editor worker security policy")
+        response.headers["Content-Security-Policy"] = EDITOR_WORKER_CSP
+    if request.url.path == "/edit-pdf":
+        # Flag changes must take effect after both successful and disabled visits.
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -98,6 +112,19 @@ def hub_index() -> FileResponse:
     if not HUB_INDEX.exists():
         raise HTTPException(status_code=500, detail="Hub assets missing; reinstall required.")
     return FileResponse(str(HUB_INDEX), media_type="text/html")
+
+
+@app.get("/edit-pdf", response_class=HTMLResponse)
+def edit_pdf() -> FileResponse:
+    """Serve the hub-native editor when its feature flag is enabled."""
+    if not _flags.is_enabled("edit-pdf"):
+        logging.info("[tool:edit] Direct editor request rejected: feature disabled")
+        raise HTTPException(status_code=404, detail="Unknown tool: edit-pdf")
+    if not EDITOR_INDEX.exists():
+        logging.error("[tool:edit] Editor shell is missing")
+        raise HTTPException(status_code=500, detail="Editor assets missing; reinstall required.")
+    logging.info("[tool:edit] Serving the editor")
+    return FileResponse(str(EDITOR_INDEX), media_type="text/html")
 
 
 @app.get("/go/proofmark-pdf", include_in_schema=False)

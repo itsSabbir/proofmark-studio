@@ -3,7 +3,7 @@
 Must mirror `static/hub/src/tools.jsx` (display metadata). Backend owns:
   - status: 'live' | 'beta' | 'planned'
   - parent: 'proofmark-pdf' | 'text-cleaner' | None
-  - url:    computed from sibling base URLs; None for stubs
+  - url:    sibling or hub-relative URL for live tools; None for stubs
 
 Adding a new tool:
   1) Add entry here with title, desc, group, status, parent, path (on parent).
@@ -62,6 +62,8 @@ def _t(title: str, desc: str, group: str, status: str,
             url = _pdf(path)
         elif parent == "text-cleaner":
             url = _text(path)
+        elif parent is None:
+            url = path or None
     return {
         "title": title, "desc": desc, "group": group,
         "status": status, "parent": parent, "url": url,
@@ -102,7 +104,7 @@ TOOLS: Dict[str, Dict[str, object]] = {
     "pdf-ocr":            _t("PDF OCR",         "Make scanned PDFs searchable.",                        "convert-to",   "beta",    "proofmark-pdf"),
 
     # ── View & Edit ───────────────────────────────────────────────────
-    "edit-pdf":           _t("Edit PDF",        "Edit PDF content and layout inline.",                  "edit",         "beta",    "proofmark-pdf"),
+    "edit-pdf":           _t("Edit PDF",        "Change, add, or remove PDF text in your browser.",    "edit",         "live",    None, "/edit-pdf"),
     "pdf-annotator":      _t("Annotator",       "Comments, highlights, and callouts.",                  "edit",         "beta",    "proofmark-pdf"),
     "pdf-reader":         _t("Reader",          "Focused reading experience.",                          "edit",         "beta",    "proofmark-pdf"),
     "number-pages":       _t("Number Pages",    "Add running page numbers.",                            "edit",         "live",    "proofmark-pdf", "/number-pages"),

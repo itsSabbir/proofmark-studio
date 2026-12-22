@@ -61,7 +61,9 @@ const TOOLS = [
   { slug:'pdf-ocr',         title:'PDF OCR',        group:'convert-to',   cat:'convert',  status:'beta',    icon:'ocr',  output:'Searchable PDF', desc:'Make scanned PDFs searchable.' },
 
   // VIEW & EDIT
-  { slug:'edit-pdf',        title:'Edit PDF',        group:'edit',  cat:'edit',  status:'beta',    icon:'pencil', output:'PDF',         desc:'Edit PDF content and layout inline.' },
+  { slug:'edit-pdf',        title:'Edit PDF',        group:'edit',  cat:'edit',  status:'live',    icon:'pencil', output:'PDF', maxFileSizeMB:25,
+    desc:'Change, add, or remove PDF text in your browser.',
+    steps:['Choose an unlocked, unsigned PDF','Select text or add a line, then preview and apply','Download the edited copy'] },
   { slug:'pdf-annotator',   title:'Annotator',       group:'edit',  cat:'edit',  status:'beta',    icon:'pen',    output:'Annotated PDF', desc:'Comments, highlights, and callouts.' },
   { slug:'pdf-reader',      title:'Reader',          group:'edit',  cat:'edit',  status:'beta',    icon:'book',   output:'Reader view', desc:'Focused reading experience.' },
   { slug:'number-pages',    title:'Number Pages',    group:'edit',  cat:'edit',  status:'live',    icon:'hash',   output:'PDF',         desc:'Add running page numbers.' },

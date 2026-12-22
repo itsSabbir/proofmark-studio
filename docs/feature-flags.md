@@ -61,7 +61,7 @@ Examples:
 - `pdf-ocr` → `TOOL_PDF_OCR_ENABLED`
 
 ### View & Edit
-- `edit-pdf` → `TOOL_EDIT_PDF_ENABLED`
+- `edit-pdf` → `TOOL_EDIT_PDF_ENABLED`. When disabled, the direct `/edit-pdf` page returns 404. An already open editor can still finish local edits.
 - `pdf-annotator` → `TOOL_PDF_ANNOTATOR_ENABLED`
 - `pdf-reader` → `TOOL_PDF_READER_ENABLED`
 - `number-pages` → `TOOL_NUMBER_PAGES_ENABLED`

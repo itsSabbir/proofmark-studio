@@ -298,7 +298,7 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
 
           <div style={{ marginBottom:10, fontSize:11, color:'var(--text-dim)', textTransform:'uppercase', letterSpacing:'.08em', fontWeight:600, fontFamily:'var(--font-mono)' }}>How it works</div>
           <ol style={{ margin:0, paddingLeft:0, listStyle:'none', display:'flex', flexDirection:'column', gap:10 }}>
-            {['Drop your files into the workspace','Configure options (preserved between runs)','Download or forward the result'].map((s,i)=>(
+            {(tool.steps || ['Drop your files into the workspace','Configure options (preserved between runs)','Download or forward the result']).map((s,i)=>(
               <li key={i} style={{ display:'flex', alignItems:'flex-start', gap:12, fontSize:13, color:'var(--text-muted)', lineHeight:1.5 }}>
                 <div style={{ flexShrink:0, width:22, height:22, borderRadius:999, background:`color-mix(in oklab, ${tone} 18%, transparent)`, color:tone, display:'grid', placeItems:'center', fontSize:11, fontWeight:700, fontFamily:'var(--font-mono)' }}>{i+1}</div>
                 <div>{s}</div>

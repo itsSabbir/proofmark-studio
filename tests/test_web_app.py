@@ -162,7 +162,7 @@ def test_stub_page_has_meta_description(monkeypatch):
 def test_stub_page_has_og_tags(monkeypatch):
     """OpenGraph tags so social shares don't look naked."""
     monkeypatch.setenv("PROOFMARK_SHOW_ALL_TILES", "true")
-    r = client.get("/tool/edit-pdf")
+    r = client.get("/tool/pdf-annotator")
     assert 'property="og:title"' in r.text
     assert 'property="og:description"' in r.text
     assert 'property="og:type"' in r.text
@@ -487,9 +487,9 @@ def test_tool_router_stub_for_beta(monkeypatch):
 def test_tool_router_stub_for_beta_parent_link(monkeypatch):
     """Stub page renders the 'Open parent app' button with hub chrome."""
     monkeypatch.setenv("PROOFMARK_SHOW_ALL_TILES", "true")
-    r = client.get("/tool/edit-pdf")
+    r = client.get("/tool/pdf-annotator")
     assert r.status_code == 200
-    assert "Edit PDF" in r.text
+    assert "Annotator" in r.text
     assert "Return to the hub" in r.text
     assert "Open ProofMark PDF" in r.text
 

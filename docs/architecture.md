@@ -26,6 +26,12 @@ This architecture also maps cleanly to the Phase 9 production plan (Vercel rewri
    (link shown because PROOFMARK_HUB_URL env var is set by launch-all.ps1)
 ```
 
+## Browser PDF editor
+
+`/tool/edit-pdf` redirects to the hub's own `/edit-pdf` route. The hub serves
+the [editor](pdf-editor.md) and static assets. A browser worker runs PDFium,
+so processing does not require the PDF sibling or an upload endpoint.
+
 ## Request flow: planned / beta tool
 
 ```

@@ -2,7 +2,7 @@
 
 The working hub for the ProofMark product line — one keyboard-first catalog of document-craft tools, rendered as a React SPA on top of a thin FastAPI shell.
 
-> **Catalog:** 49 tools registered · **26 live** end-to-end · 15 beta · 8 planned.
+> **Catalog:** 49 tools registered · **27 enabled by default** · 14 beta · 8 planned.
 > **Live URL:** [proofmarkstudio.com](https://proofmarkstudio.com/).
 
 ![Hub home — hero, popular strip, Organize group](docs/screenshots/hub-home.png)
@@ -15,7 +15,7 @@ Document workflows fragment across a dozen single-purpose websites — merge her
 
 **Design constraints we hold ourselves to:**
 
-- **Composition over monolith.** Each sibling (PDF, Text Inspection, AI, Workflow) is its own FastAPI repo with its own tests and release cadence. The hub routes and redirects, nothing more.
+- **Composition over monolith.** Server-side document operations run in sibling apps. The hub serves the browser-only PDF text editor directly.
 - **Live-only catalog.** Users see only tiles that work. Beta and planned tiles stay in the registry for the roadmap but are hidden from every public surface unless a roadmap-mode env var is flipped.
 - **Per-tool kill switch.** Every tile is gated by `TOOL_<SLUG>_ENABLED`. Bad deploy → flip env var → tile demotes in ≤ 60s, no redeploy.
 - **Observability by default.** Every decision point logs `[tag] message`. Silent failures have nowhere to hide.
@@ -131,12 +131,12 @@ Sibling apps receive `PROOFMARK_HUB_URL=http://127.0.0.1:8020` from the launcher
 
 ## Tool catalog
 
-### Live (27) — work end-to-end on Vercel
+### Enabled by default (27)
 
-**Organize** — merge-pdf, split-pdf, extract-pdf-pages, organize-pdf, compress-pdf, rotate-pdf, delete-pdf-pages
+**Organize** — merge-pdf, split-pdf, organize-pdf, compress-pdf, rotate-pdf, delete-pdf-pages
 **Convert from PDF** — pdf-to-jpg, pdf-to-png, pdf-to-text, pdf-to-markdown, pdf-to-html
 **Convert to PDF** — jpg-to-pdf
-**View & Edit** — number-pages, crop-pdf, redact-pdf, watermark-pdf, pdf-form-filler
+**View & Edit** — [edit-pdf](docs/pdf-editor.md), number-pages, crop-pdf, redact-pdf, watermark-pdf, pdf-form-filler
 **Sign & Secure** — sign-pdf, unlock-pdf, protect-pdf, flatten-pdf
 **Proofing** — text-inspection, inspect-hidden, normalize-whitespace, review-typography, export-cleanup-report
 
@@ -147,7 +147,8 @@ Stays in the registry for the roadmap. Visible only with `PROOFMARK_SHOW_ALL_TIL
 - Convert to PDF: `html-to-pdf`, `markdown-to-pdf` (need xhtml2pdf which needs Cairo C libs — not on Vercel), `pdf-ocr` (needs tesseract — not on Vercel)
 - AI — `ai-pdf-assistant`, `chat-with-pdf`, `ai-pdf-summarizer`, `translate-pdf` (call Anthropic; pending per-IP rate limit + budget alarm)
 - Office → PDF: `word-to-pdf`, `excel-to-pdf`, `ppt-to-pdf` (require self-hosted LibreOffice)
-- View & Edit: `edit-pdf`, `pdf-annotator`, `pdf-reader`
+- Organize: `extract-pdf-pages`
+- View & Edit: `pdf-annotator`, `pdf-reader`
 - Sign & Secure: `request-signatures`
 
 ### Planned (8) — registered slots
