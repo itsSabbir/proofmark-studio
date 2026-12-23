@@ -95,11 +95,11 @@ def _inspect(page: Page) -> None:
 
 
 @pytest.mark.parametrize("case", [
-    ("text-inspection", "", "Proofmark", "Proofmark | Text Inspection Studio"),
-    ("inspect-hidden", "hidden", "Hidden Characters", "Hidden Characters | Proofmark"),
-    ("normalize-whitespace", "whitespace", "Normalize Space", "Normalize Space | Proofmark"),
-    ("review-typography", "typography", "Typography Review", "Typography Review | Proofmark"),
-    ("export-cleanup-report", "report", "Cleanup Report", "Cleanup Report | Proofmark"),
+    ("text-inspection", "", "Inspect and Clean Text", "Text Inspection and Cleanup | ProofMark Studio"),
+    ("inspect-hidden", "hidden", "Find Hidden Unicode Characters", "Find Hidden Unicode Characters | ProofMark Studio"),
+    ("normalize-whitespace", "whitespace", "Normalize Unicode Whitespace", "Normalize Unicode Whitespace | ProofMark Studio"),
+    ("review-typography", "typography", "Review Typography and Smart Quotes", "Review Typography and Smart Quotes | ProofMark Studio"),
+    ("export-cleanup-report", "report", "Export a Text Cleanup Report", "Export a Text Cleanup Report | ProofMark Studio"),
 ])
 def test_text_tool_entry(page: Page, case: tuple[str, str, str, str]) -> None:
     slug, focus, heading, title = case

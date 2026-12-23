@@ -113,25 +113,27 @@ def test_search_support_files_render():
     assert "<urlset" in sitemap.text
 
 
-def test_sitemap_enumerates_live_tools():
-    """Phase 18.6: every live tool has a /tool/{slug} entry in sitemap.xml."""
+def test_sitemap_enumerates_canonical_tool_pages() -> None:
+    from xml.etree import ElementTree
+    from urllib.parse import urlsplit
     from proofmark_studio import tool_registry as reg
-    r = client.get("/sitemap.xml")
-    assert r.status_code == 200
-    live_slugs = [s for s, t in reg.TOOLS.items() if t["status"] == "live"]
-    assert len(live_slugs) >= 26  # guardrail: 26 live after extract-pdf-pages demotion
-    for slug in live_slugs:
-        assert f"/tool/{slug}" in r.text, f"sitemap missing /tool/{slug}"
+
+    response = client.get("/sitemap.xml")
+    assert response.status_code == 200
+    urls = [loc.text for loc in ElementTree.fromstring(response.content).findall(".//{*}loc")]
+    paths = [urlsplit(url).path for url in urls]
+    assert len(urls) == len(set(urls))
+    assert not any(path.startswith("/tool/") for path in paths)
+    assert paths.count("/edit-pdf") == 1 and paths.count("/text") == 5
+    for slug, entry in reg.TOOLS.items():
+        if entry["status"] == "live" and entry["parent"] == "proofmark-pdf":
+            assert f"/pdf/{slug}" in paths
 
 
-def test_sitemap_enumerates_beta_tools_in_roadmap_mode(monkeypatch):
-    """Roadmap mode (PROOFMARK_SHOW_ALL_TILES=true) reveals beta tools."""
+def test_roadmap_mode_never_advertises_beta_tools_to_crawlers(monkeypatch):
+    normal = client.get("/sitemap.xml").text
     monkeypatch.setenv("PROOFMARK_SHOW_ALL_TILES", "true")
-    from proofmark_studio import tool_registry as reg
-    r = client.get("/sitemap.xml")
-    beta_slugs = [s for s, t in reg.TOOLS.items() if t["status"] == "beta"]
-    for slug in beta_slugs:
-        assert f"/tool/{slug}" in r.text, f"sitemap missing beta /tool/{slug}"
+    assert client.get("/sitemap.xml").text == normal
 
 
 def test_sitemap_omits_flag_disabled_tools(monkeypatch):
@@ -139,7 +141,7 @@ def test_sitemap_omits_flag_disabled_tools(monkeypatch):
     monkeypatch.setenv("TOOL_MERGE_PDF_ENABLED", "false")
     r = client.get("/sitemap.xml")
     assert r.status_code == 200
-    assert "/tool/merge-pdf" not in r.text
+    assert "/pdf/merge-pdf" not in r.text
 
 
 def test_sitemap_includes_content_pages():
@@ -331,16 +333,19 @@ def test_sitemap_lists_only_displayed_tools_by_default(monkeypatch):
     monkeypatch.delenv("PROOFMARK_SHOW_ALL_TILES", raising=False)
     r = client.get("/sitemap.xml")
     # Live tool present.
-    assert "/tool/merge-pdf" in r.text
+    assert "/pdf/merge-pdf" in r.text
     # Beta + planned drop out.
     assert "/tool/word-to-pdf" not in r.text
     assert "/tool/project-intake" not in r.text
 
 
-def test_sitemap_includes_beta_when_show_all_tiles(monkeypatch):
+def test_sitemap_keeps_disabled_live_tools_out_in_roadmap_mode(monkeypatch):
     monkeypatch.setenv("PROOFMARK_SHOW_ALL_TILES", "true")
-    r = client.get("/sitemap.xml")
-    assert "/tool/word-to-pdf" in r.text
+    monkeypatch.setenv("TOOL_INSPECT_HIDDEN_ENABLED", "false")
+    response = client.get("/sitemap.xml")
+    assert "/text?focus=hidden" not in response.text
+    assert "/text?focus=report" in response.text
+    assert "/tool/word-to-pdf" not in response.text
 
 
 def test_spa_filters_hidden_tiles_in_every_render_surface():

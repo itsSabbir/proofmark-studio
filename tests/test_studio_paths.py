@@ -13,7 +13,7 @@ client = TestClient(app)
 def test_directory_is_rendered_on_first_response(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TOOL_MERGE_PDF_ENABLED", "false")
     response = client.get("/")
-    assert 'href="/tool/edit-pdf"' in response.text
+    assert 'href="/edit-pdf"' in response.text
     assert 'href="/tool/merge-pdf"' not in response.text
     assert 'href="/tool/word-to-pdf"' not in response.text
     assert 'rel="canonical"' in response.text

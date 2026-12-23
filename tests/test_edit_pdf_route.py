@@ -35,7 +35,7 @@ def test_edit_pdf_catalog_redirect_and_editor(
     assert entry["parent"] is None
     assert entry["url"] == "/edit-pdf"
     assert entry["display"] is True
-    assert "/tool/edit-pdf" in client.get("/sitemap.xml").text
+    assert "/edit-pdf</loc>" in client.get("/sitemap.xml").text
 
     redirect = client.get("/tool/edit-pdf", follow_redirects=False)
     assert redirect.status_code == 307
@@ -67,7 +67,7 @@ def test_disabled_editor_is_hidden_and_direct_route_is_blocked(
     assert entry["paused"] is True
     assert entry["url"] is None
     assert entry["display"] is False
-    assert "/tool/edit-pdf" not in client.get("/sitemap.xml").text
+    assert "/edit-pdf</loc>" not in client.get("/sitemap.xml").text
 
     paused = client.get("/tool/edit-pdf", follow_redirects=False)
     assert paused.status_code == 200

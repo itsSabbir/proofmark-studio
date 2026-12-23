@@ -30,7 +30,7 @@ def test_home_contains_metadata_and_truthful_structured_data(
 
     assert "<!--studio-head-->" not in page
     assert "<!--studio-directory-->" not in page
-    assert "<title>PDF and Text Tools | ProofMark Studio</title>" in page
+    assert "<title>Free Online PDF and Text Tools | ProofMark Studio</title>" in page
     assert f'<link rel="canonical" href="{origin}/">' in page
     assert '<meta name="description"' in page
     assert f'<meta property="og:url" content="{origin}/">' in page
@@ -67,6 +67,8 @@ def test_directory_lists_only_enabled_live_tools_with_destinations(
     assert "Some tools require JavaScript" in page
     for slug, entry in tool_registry.TOOLS.items():
         href = f'href="/tool/{slug}"'
+        if str(entry["url"]).startswith("/"):
+            href = f'href="{entry["url"]}"'
         if entry["status"] == "live" and entry["url"]:
             assert href in page, slug
             assert escape(str(entry["title"])) in page
@@ -85,7 +87,7 @@ def test_directory_reflects_flag_changes_on_each_render(
     monkeypatch.setenv("TOOL_EDIT_PDF_ENABLED", "off")
     disabled = discovery.render_home(TEMPLATE)
     assert 'href="/tool/merge-pdf"' not in disabled
-    assert 'href="/tool/edit-pdf"' not in disabled
+    assert 'href="/edit-pdf"' not in disabled
     assert 'href="/tool/split-pdf"' in disabled
 
     monkeypatch.delenv("TOOL_MERGE_PDF_ENABLED")
@@ -137,7 +139,7 @@ def test_editor_metadata_uses_direct_editor_canonical(
     monkeypatch.setenv("PROOFMARK_PUBLIC_ORIGIN", "https://search.example:8443/")
     head = discovery.editor_head()
 
-    assert "<title>Edit PDF Text | ProofMark Studio</title>" in head
+    assert "<title>Edit PDF Text Online for Free | ProofMark Studio</title>" in head
     assert '<link rel="canonical" href="https://search.example:8443/edit-pdf">' in head
     assert '<meta property="og:url" content="https://search.example:8443/edit-pdf">' in head
     assert '<meta property="og:image" content="https://search.example:8443/og/edit-pdf.png">' in head

@@ -24,8 +24,8 @@ from proofmark_studio.tool_registry import TOOLS
 CHECKOUT_PATH = "/text/api/create-checkout-session"
 FAKE_STRIPE_URL = "https://checkout.stripe.com/c/pay/proofmark-browser-stub"
 HUB_ASSETS = {
-    "https://unpkg.com/react@18.3.1/umd/react.development.js",
-    "https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js",
+    "https://unpkg.com/react@18.3.1/umd/react.production.min.js",
+    "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js",
     "https://unpkg.com/@babel/standalone@7.29.0/babel.min.js",
 }
 PDF_SLUGS = [slug for slug, entry in TOOLS.items()

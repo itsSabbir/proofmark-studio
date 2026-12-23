@@ -97,6 +97,16 @@ h1 { margin: 12px 0 16px; font: 400 clamp(54px, 7vw, 84px)/1.03 var(--serif); }
 #choose { min-width: 184px; min-height: 50px; font-size: 16px; }
 .footnote, #drop p { font-size: 14px; }
 .footnote { max-width: 470px; margin: auto; }
+.editor-guide {
+  max-width: 520px; margin: 36px auto 0; padding-top: 24px; text-align: left;
+  border-top: 1px solid var(--line); color: var(--soft);
+}
+.editor-guide h2 { font: 400 34px/1.15 var(--serif); color: var(--ink); }
+.editor-guide ol { padding-left: 1.4em; }
+.editor-guide li { margin-bottom: 10px; padding-left: 4px; }
+.editor-guide li::marker { color: var(--accent); font-weight: 700; }
+.editor-related { margin-top: 18px; }
+.editor-related a { display: inline-block; padding-block: 6px; }
 nav { padding: 12px var(--gutter); flex-wrap: wrap; gap: 12px; }
 #number { width: 72px; font: 14px var(--mono); padding-inline: 8px; }
 #total, #run-count, #edits { font: 13px var(--mono); color: var(--soft); }

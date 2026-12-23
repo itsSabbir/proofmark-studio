@@ -142,7 +142,7 @@ def edit_pdf() -> HTMLResponse:
     html = EDITOR_INDEX.read_text(encoding="utf-8").replace(
         "<!--editor-head-->", discovery.editor_head()
     ).replace("__EDITOR_VERSION__", __version__)
-    html = _with_donation_link(html)
+    html = _with_donation_link(html).replace("<!--editor-related-->", discovery.editor_related_links())
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -428,16 +428,25 @@ def _render_stub(slug: str, entry: Dict[str, object]) -> str:
 
 # ─── Minimal legacy pages ────────────────────────────────────────────────
 # Kept as thin server-rendered HTML. Replaced by in-SPA views in a later phase.
-def _minimal_page(title: str, body_html: str) -> HTMLResponse:
+def _minimal_page(title: str, body_html: str, metadata: str = "") -> HTMLResponse:
     html = (
         f"<!doctype html><html><head><meta charset='utf-8'>"
-        f"<title>{title} · {APP_NAME}</title>"
+        f"<title>{title} · {APP_NAME}</title>{metadata}"
         f"<meta name='viewport' content='width=device-width,initial-scale=1'>"
         f"<style>body{{font-family:system-ui,sans-serif;max-width:720px;margin:3rem auto;padding:0 1rem;"
         f"color:#18181b;line-height:1.6}}a{{color:#1e4fd6}}</style></head>"
         f"<body><p><a href='/'>\u2190 ProofMark Studio</a></p><h1>{title}</h1>{body_html}</body></html>"
     )
     return HTMLResponse(content=html)
+
+
+def _content_metadata(path: str, description: str) -> str:
+    canonical = html.escape(discovery.public_origin() + path, quote=True)
+    return (
+        f'<link rel="canonical" href="{canonical}">'
+        f'<meta property="og:url" content="{canonical}">'
+        f'<meta name="description" content="{html.escape(description, quote=True)}">'
+    )
 
 
 @app.get("/privacy", response_class=HTMLResponse)
@@ -459,7 +468,9 @@ def privacy() -> HTMLResponse:
         "issue at <a href='https://github.com/itsSabbir/proofmark-studio/issues'>"
         "github.com/itsSabbir/proofmark-studio</a>.</p>"
     )
-    return _minimal_page("Privacy Policy", body)
+    return _minimal_page("Privacy Policy", body, _content_metadata(
+        "/privacy", "See where ProofMark Studio processes files, how browser preferences work and what site data is stored."
+    ))
 
 
 @app.get("/terms", response_class=HTMLResponse)
@@ -483,7 +494,9 @@ def terms() -> HTMLResponse:
         "<p><strong>Open source.</strong> The hub is open source under its "
         "repository license. Sibling apps may carry their own licenses.</p>"
     )
-    return _minimal_page("Terms of Use", body)
+    return _minimal_page("Terms of Use", body, _content_metadata(
+        "/terms", "Read the terms for using ProofMark Studio, including file permissions, acceptable use and service limits."
+    ))
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -598,7 +611,7 @@ def _render_markdown_page(slug: str, title: str, description: str) -> HTMLRespon
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{title_full}</title>
-  <meta name="description" content="{meta_desc}">
+  {_content_metadata("/" + slug, description)}
   <meta property="og:title" content="{meta_title}">
   <meta property="og:description" content="{meta_desc}">
   <meta property="og:type" content="website">
@@ -693,9 +706,9 @@ def og_card(slug: str) -> Response:
     if entry is None:
         # Brand-level fallback for /og/proofmark-studio.png et al.
         title = "ProofMark Studio"
-        desc = "Every PDF tool you need, in one studio. Merge, split, convert, sign, compress, and proofread — keyboard-first, private, and built for document craft."
+        desc = "Edit PDF text, combine files, convert pages and find hidden characters in pasted text."
         status = "live"
-        group_label = "Working hub"
+        group_label = "PDF and text tools"
         tone = "#7cb0ff"
     else:
         title = str(entry["title"])
@@ -713,7 +726,7 @@ def og_card(slug: str) -> Response:
 @app.get("/robots.txt", response_class=Response)
 def robots() -> Response:
     origin = discovery.public_origin()
-    body = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {origin}/sitemap.xml\n"
+    body = f"User-agent: *\nAllow: /\nAllow: /api/tools$\nDisallow: /api/\nSitemap: {origin}/sitemap.xml\n"
     return Response(content=body, media_type="text/plain")
 
 
@@ -722,29 +735,22 @@ CONTENT_PAGES = ("/", "/about", "/changelog", "/privacy", "/terms")
 
 @app.get("/sitemap.xml", response_class=Response)
 def sitemap() -> Response:
-    """Enumerate content pages + every live/beta tool the hub advertises.
-
-    Flag-disabled tools (TOOL_<SLUG>_ENABLED=false) drop out so crawlers
-    don't index pages that resolve to a 'paused' stub.
-    """
+    """Publish only final, enabled URLs. Roadmap previews are never search results."""
     origin = discovery.public_origin()
-    # Only advertise tools that actually render for end users.
-    tool_paths = [
-        f"/tool/{slug}"
+    tool_paths = {
+        str(entry["public_path"])
         for slug, entry in _registry.TOOLS.items()
-        if _flags.is_displayed(slug, entry)
-    ]
-    if _flags.is_enabled("edit-pdf"):
-        tool_paths.append("/edit-pdf")
+        if entry["status"] == "live" and entry["public_path"] and _flags.is_enabled(slug)
+    }
     tags = "".join(
-        f"<url><loc>{origin}{p}</loc></url>"
-        for p in (*CONTENT_PAGES, *sorted(tool_paths))
+        f"<url><loc>{html.escape(origin + path)}</loc></url>"
+        for path in (*CONTENT_PAGES, *sorted(tool_paths))
     )
     body = (
         "<?xml version='1.0' encoding='UTF-8'?>"
         "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>" + tags + "</urlset>"
     )
-    return Response(content=body, media_type="application/xml")
+    return Response(content=body, media_type="application/xml", headers={"Cache-Control": "no-cache"})
 
 
 # ─── Port selection + launcher (preserved from pre-React hub) ─────────────

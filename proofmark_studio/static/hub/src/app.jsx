@@ -275,7 +275,7 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
             </div>
             <div>
               <div style={{ fontSize:22, fontWeight:600, letterSpacing:'-.015em' }}>{tool.title}</div>
-              <div style={{ fontSize:12, color:'var(--text-muted)', fontFamily:'var(--font-mono)', marginTop:4 }}>/tool/{tool.slug}</div>
+              <div style={{ fontSize:12, color:'var(--text-muted)', fontFamily:'var(--font-mono)', marginTop:4 }}>{toolHref(tool)}</div>
             </div>
           </div>
         </div>
@@ -307,12 +307,11 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
           </ol>
         </div>
         <div style={{ display:'flex', gap:10, padding:'14px 20px', borderTop:'1px solid var(--border)' }}>
-          <button
-            onClick={() => { recordRecent(tool.slug); window.location.href = '/tool/' + tool.slug; }}
+          <a href={toolHref(tool)} onClick={() => recordRecent(tool.slug)}
             style={{ flex:1, padding:'11px 14px', borderRadius:10, background:tone, color:'#0a0a0b', border:0, fontSize:13, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8 }}>
             <Glyph name="bolt" size={14}/>
             {tool.status === 'live' ? 'Open tool' : 'Open preview'}
-          </button>
+          </a>
           <button onClick={() => onTogglePin(tool.slug)} style={{
             padding:'11px 14px', borderRadius:10,
             background: isPinned(tool.slug) ? tone : 'var(--bg-elev-2)',
@@ -330,13 +329,17 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
 };
 
 /* ---------- Big icon tile (SmallPDF-style) ---------- */
+const toolHref = tool => (
+  tool.status === 'live' && /^\/(?!\/)/.test(tool.url || '') ? tool.url : '/tool/' + tool.slug
+);
+
 const ToolTile = ({ tool, onOpen, isPinned }) => {
   const grp = window.PM_GROUPS.find(g => g.id === tool.group);
   const tone = grp?.tone || '#7cb0ff';
   const [hover, setHover] = useState(false);
   const pinned = isPinned && isPinned(tool.slug);
   return (
-    <button onClick={() => onOpen(tool)}
+    <div className="tool-tile"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
@@ -373,15 +376,17 @@ const ToolTile = ({ tool, onOpen, isPinned }) => {
       }}>
         <Illust name={tool.icon} tone={tone} size={36}/>
       </div>
-      <div style={{ fontSize:15, fontWeight:600, letterSpacing:'-.01em', marginBottom:4 }}>{tool.title}</div>
+      <a className="tool-link" href={toolHref(tool)} onClick={() => recordRecent(tool.slug)}>
+        {tool.title}
+      </a>
       <div style={{ fontSize:12.5, color:'var(--text-muted)', lineHeight:1.5, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' }}>{tool.desc}</div>
       <div style={{ marginTop:'auto', paddingTop:10, display:'flex', alignItems:'center', justifyContent:'space-between', width:'100%' }}>
         <StatusPill status={tool.status} paused={tool.paused}/>
-        <div style={{ width:26, height:26, borderRadius:999, background: hover ? tone : 'var(--bg-inset)', color: hover ? '#0a0a0b' : 'var(--text-muted)', display:'grid', placeItems:'center', transition:'background .15s, color .15s' }}>
-          <Glyph name="arrow" size={13}/>
-        </div>
+        <button className="tool-details" onClick={() => onOpen(tool)} aria-label={'Details for ' + tool.title}>
+          Details
+        </button>
       </div>
-    </button>
+    </div>
   );
 };
 
@@ -421,7 +426,7 @@ const HeroPanel = ({ onOpenPalette }) => {
         <div className="start-kicker">ProofMark Studio</div>
         <h1 id="start-title">PDF and text tools</h1>
         <p>{editor
-          ? 'Edit PDF text in your browser. Your file stays on this device while you use the editor.'
+          ? 'Merge, split or convert a PDF, or find hidden characters in text. The PDF editor keeps your file on this device.'
           : 'Organize documents, convert files and check text.'}</p>
         <div className="start-actions">
           {editor ? <>
@@ -459,7 +464,7 @@ const PopularStrip = ({ onOpen, isMobile, isPinned }) => {
         <div style={{ flex:1, height:1, background:'var(--border)' }}/>
       </div>
       <div className="tool-links">
-        {pops.map(t => <a key={t.slug} href={'/tool/' + t.slug} onClick={() => recordRecent(t.slug)}>
+        {pops.map(t => <a key={t.slug} href={toolHref(t)} onClick={() => recordRecent(t.slug)}>
           <Illust name={t.icon} tone="var(--accent)" size={24}/>{t.title}
         </a>)}
       </div>
@@ -837,7 +842,7 @@ const __pmSyncFromBackend = async () => {
       const s = serverTools[t.slug];
       if (!s) { t.hidden = true; return; }
       if (s.status) t.status = s.status;
-      if (s.url)    t.url    = s.url;  // drawer keeps this for potential deep-link
+      if (s.url)    t.url    = s.url;
       // Flag-downgraded live tools carry `paused: true` so the pill can show it.
       if (s.paused) t.paused = true;
       // Display filter: beta/planned tiles hide by default (live-only catalog).

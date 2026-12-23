@@ -29,14 +29,20 @@ class _PageMetadata:
 
 
 _HOME = _PageMetadata(
-    title="PDF and Text Tools | ProofMark Studio",
-    description="Organize and edit PDFs, convert files, and review text with ProofMark Studio.",
+    title="Free Online PDF and Text Tools | ProofMark Studio",
+    description=(
+        "Edit PDF text in your browser, merge or split files, compress PDFs and convert pages to images. "
+        "Check pasted text for invisible characters and extra spaces."
+    ),
     path="/",
     image_path="/og/proofmark-studio.png",
 )
 _EDITOR = _PageMetadata(
-    title="Edit PDF Text | ProofMark Studio",
-    description="Change, add, or remove PDF text in your browser and download an edited copy.",
+    title="Edit PDF Text Online for Free | ProofMark Studio",
+    description=(
+        "Change, add, or remove PDF text in your browser without uploading the file. "
+        "Adjust font size and position, preview changes and download a new PDF."
+    ),
     path="/edit-pdf",
     image_path="/og/edit-pdf.png",
 )
@@ -117,13 +123,24 @@ def _structured_data(origin: str) -> str:
             },
         ],
     }
+    return _json_script(payload)
+
+
+def _json_script(payload: Mapping[str, object]) -> str:
     # JSON is script content, so a literal closing script tag must stay encoded.
     data = json.dumps(payload).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return f'<script type="application/ld+json">{data}</script>'
 
 
+def directory_path(slug: str, entry: Mapping[str, object]) -> str:
+    """Direct links on Studio, launcher redirects for separately hosted siblings."""
+    if entry.get("public_path") and entry["url"] == entry["public_path"]:
+        return str(entry["public_path"])
+    return "/tool/" + quote(slug, safe="")
+
+
 def _directory_item(slug: str, entry: Mapping[str, object]) -> str:
-    href = escape("/tool/" + quote(slug, safe=""), quote=True)
+    href = escape(directory_path(slug, entry), quote=True)
     title = escape(str(entry["title"]))
     description = escape(str(entry["desc"]))
     return (
@@ -194,4 +211,35 @@ def render_home(template: str) -> str:
 
 def editor_head() -> str:
     """Return metadata for the editor's direct, canonical route."""
-    return _page_head(_EDITOR, public_origin())
+    origin = public_origin()
+    url = origin + _EDITOR.path
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebApplication", "name": "Edit PDF Text", "url": url,
+                "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
+                "description": _EDITOR.description,
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "ProofMark Studio", "item": origin + "/"},
+                    {"@type": "ListItem", "position": 2, "name": "Edit PDF Text", "item": url},
+                ],
+            },
+        ],
+    }
+    return _page_head(_EDITOR, origin) + "\n" + _json_script(data)
+
+
+def editor_related_links() -> str:
+    """Keep related actions consistent with the live directory and pause flags."""
+    links = []
+    for slug in ("pdf-form-filler", "pdf-to-text", "sign-pdf"):
+        entry = tool_registry.TOOLS[slug]
+        if entry["url"] and feature_flags.is_displayed(slug, entry):
+            href = escape(directory_path(slug, entry), quote=True)
+            links.append(f'<a href="{href}">{escape(str(entry["title"]))}</a>')
+    return " · ".join(links)

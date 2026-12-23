@@ -64,7 +64,10 @@ def _t(title: str, desc: str, group: str, status: str,
             url = _text(path)
         elif parent is None:
             url = path or None
+    # Sitemaps always describe the mounted public routes, even on a local launcher.
+    prefix = {"proofmark-pdf": "/pdf", "text-cleaner": "/text"}.get(parent, "")
     return {
+        "public_path": prefix + path if url else None,
         "title": title, "desc": desc, "group": group,
         "status": status, "parent": parent, "url": url,
     }
