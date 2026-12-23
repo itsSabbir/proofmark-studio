@@ -42,6 +42,7 @@ class CheckoutCase:
     status: int = 200
     network_failure: bool = False
     delayed: bool = False
+    held: list[Route] = field(default_factory=list)
     requests: list[Request] = field(default_factory=list)
     stripe_visits: list[str] = field(default_factory=list)
     blocked: list[str] = field(default_factory=list)
@@ -88,6 +89,7 @@ def scenario(browser: Browser, request: pytest.FixtureRequest) -> Iterator[Check
         if same_origin and target.path == CHECKOUT_PATH and req.method == "POST" and not target.query:
             case.requests.append(req)
             if case.delayed:
+                case.held.append(route)
                 return  # Keep the request open until the user cancels it.
             if case.network_failure:
                 route.abort()
@@ -103,12 +105,15 @@ def scenario(browser: Browser, request: pytest.FixtureRequest) -> Iterator[Check
             if req.is_navigation_request():
                 case.blocked.append(f"external navigation: {req.url}")
             route.abort()
+        elif not req.is_navigation_request():
+            # Chrome may cancel speculative asset loads. Let it own the request lifetime.
+            route.continue_()
         else:
             response = route.fetch(max_redirects=0)
             location = response.headers.get("location")
             if 300 <= response.status < 400 and location:
                 destination = urljoin(req.url, location)
-                if not req.is_navigation_request() or not _same_origin(destination) or _payment_path(urlsplit(destination).path):
+                if not _same_origin(destination) or _payment_path(urlsplit(destination).path):
                     case.blocked.append(f"redirect: {req.url}")
                     route.abort()
                     return
@@ -123,6 +128,11 @@ def scenario(browser: Browser, request: pytest.FixtureRequest) -> Iterator[Check
 
     context.route("**/*", guard)
     yield case
+    # Let intercepted asset responses finish before disposing their request context.
+    for tab in context.pages:
+        tab.wait_for_load_state("load")
+    for pending in case.held:
+        pending.abort()
     context.close()
     assert not case.blocked, f"Blocked unsafe browser requests: {case.blocked}"
 
