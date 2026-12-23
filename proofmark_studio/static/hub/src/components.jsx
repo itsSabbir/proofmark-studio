@@ -171,7 +171,7 @@ const Sidebar = ({ active, onSelect, onOpenPalette, density, isMobile, open, onC
           </div>
           <div style={{ lineHeight:1.1 }}>
             <div style={{ fontWeight:600, fontSize:13.5, letterSpacing:'-.01em' }}>ProofMark</div>
-            <div style={{ fontSize:10.5, color:'var(--text-muted)', fontFamily:'var(--font-mono)', letterSpacing:'.04em', textTransform:'uppercase' }}>Studio · v0.5.0</div>
+            <div style={{ fontSize:10.5, color:'var(--text-muted)', fontFamily:'var(--font-mono)', letterSpacing:'.04em', textTransform:'uppercase' }}>Studio · v0.6.0</div>
           </div>
           {isMobile
             ? <button onClick={onClose} style={{ marginLeft:'auto', padding:6, borderRadius:7, background:'transparent', border:'1px solid var(--border)', color:'var(--text-muted)', cursor:'pointer', display:'grid', placeItems:'center' }}><Glyph name="x" size={14}/></button>
