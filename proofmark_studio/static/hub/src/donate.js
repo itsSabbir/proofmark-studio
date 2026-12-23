@@ -5,6 +5,7 @@
   const error = form.querySelector('#donateError');
   const presets = form.querySelectorAll('[data-amount]');
   const timeoutMs = 20000;
+  let attempt;
 
   function setPending(pending) {
     for (const control of form.elements) control.disabled = pending;
@@ -42,15 +43,19 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
+      attempt ||= crypto.randomUUID?.();
+      const headers = { 'Content-Type': 'application/json' };
+      if (attempt) headers['Idempotency-Key'] = attempt;
       const response = await fetch('/text/api/create-checkout-session', {
         method: 'POST', redirect: 'error', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ amount: Number(amount.value) }),
       });
       const data = await response.json();
       if (!response.ok || typeof data.url !== 'string' || !data.url.startsWith('https://checkout.stripe.com/')) {
         throw new Error('Unavailable checkout');
       }
+      attempt = null;
       location.assign(data.url);
     } catch {
       setPending(false);
@@ -62,7 +67,8 @@
   });
 
   setPending(false);
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
     setPending(false);
     syncAmount();
   });

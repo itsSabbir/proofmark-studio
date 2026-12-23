@@ -5,9 +5,21 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from proofmark_studio.hub_app import app
+from proofmark_studio import hub_app
 
-client = TestClient(app)
+client = TestClient(hub_app.app)
+
+
+@pytest.fixture(autouse=True)
+def same_origin(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(hub_app, "PROOFMARK_TEXT_BASE", "")
+
+
+def test_standalone_hub_without_proxy_hides_checkout(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(hub_app, "PROOFMARK_TEXT_BASE", "http://127.0.0.1:8000")
+    for path in ("/", "/edit-pdf"):
+        assert 'href="/donate"' not in client.get(path).text
+    assert client.get("/donate").status_code == 503
 
 
 def test_checkout_rewrites_precede_sibling_catchalls() -> None:

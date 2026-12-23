@@ -16,6 +16,20 @@ See [Catalog display mode](#catalog-display-mode) below.
 - The hub's `/api/tools` merges this into the registry each request; the React
   catalog downgrades the tile's status and shows a "paused" badge.
 
+## Pausing donations
+
+The three deployments read `TOOL_DONATIONS_ENABLED` independently. To pause all
+new checkout sessions, set it to `false` on Text Inspector first and redeploy.
+That service handles all three Studio checkout paths, including the PDF alias.
+Then disable it and redeploy PDF and Studio to hide their links and prevent
+standalone PDF checkout. These switches do not revoke existing Stripe sessions.
+The document tools stay available.
+
+Verify the pause with a valid amount against a local stub. On the site, check
+that Donate is hidden and `/donate` returns 503. To resume, restore the service
+first, then Studio and PDF. The Studio link requires the same-origin `/text`
+proxy (`PROOFMARK_TEXT_BASE` empty). A local hub using separate ports omits it.
+
 ## Env var name from slug
 
 `<slug>` → `TOOL_<slug.replace('-','_').upper()>_ENABLED`.

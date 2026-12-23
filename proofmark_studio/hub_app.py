@@ -107,12 +107,17 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 # ─── Routes ───────────────────────────────────────────────────────────────
+def _studio_donations_enabled() -> bool:
+    # A standalone hub with separate sibling ports has no /text checkout proxy.
+    return not PROOFMARK_TEXT_BASE and _flags.is_enabled("donations")
+
+
 def _with_donation_link(html: str) -> str:
     link = (
         '<a class="donation-link" href="/donate" target="_blank" rel="noopener noreferrer" '
         'aria-label="Donate (opens in a new tab)">Donate</a>'
     )
-    return html.replace("<!--donation-link-->", link if _flags.is_enabled("donations") else "")
+    return html.replace("<!--donation-link-->", link if _studio_donations_enabled() else "")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -152,7 +157,7 @@ def pdf_shortcut(request: Request) -> RedirectResponse:
 def donate() -> HTMLResponse:
     """Keep the original document open while the donor chooses an amount."""
     headers = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
-    if not _flags.is_enabled("donations"):
+    if not _studio_donations_enabled():
         logging.info("[donate] Donations paused")
         page = _minimal_page("Donations paused", "<p>Please try again later.</p>")
         page.status_code = 503

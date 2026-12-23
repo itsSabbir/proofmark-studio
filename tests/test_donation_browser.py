@@ -185,12 +185,42 @@ def test_text_views_open_modal_before_inspection(scenario: CheckoutCase, slug: s
     assert not scenario.requests
 
 
+def test_checkout_preserves_text_draft(scenario: CheckoutCase) -> None:
+    page = scenario.page
+    page.goto(f"{ORIGIN}/text?focus=hidden")
+    page.locator("#inputText").fill("Example draft")
+    page.locator("#donateBtn").click()
+    with page.context.expect_page(timeout=5000) as opened:
+        page.locator("#proceedDonateBtn").click()
+    tab = opened.value
+    expect(tab).to_have_url(FAKE_STRIPE_URL)
+    assert not tab.evaluate("Boolean(window.opener)")
+    tab.close()
+    expect(page.locator("#inputText")).to_have_value("Example draft")
+    expect(page.locator("#donateModal")).to_be_hidden()
+    _assert_checkout(scenario, "5")
+
+
+@pytest.mark.parametrize("surface", ["page", "modal"])
+def test_retry_after_lost_response(scenario: CheckoutCase, surface: str) -> None:
+    _open_surface(scenario, surface)
+    scenario.network_failure = True
+    page = scenario.page
+    for _ in range(2):
+        page.locator("#proceedDonateBtn").click()
+        expect(page.locator("#donateError")).to_be_visible()
+    keys = [r.headers.get("idempotency-key") for r in scenario.requests]
+    assert len(keys) == 2 and keys[0] and keys[0] == keys[1]
+
+
 def test_close_while_waiting_cancels_navigation(scenario: CheckoutCase) -> None:
     _open_surface(scenario, "modal")
     page = scenario.page
     scenario.delayed = True
     with page.expect_request(f"{ORIGIN}{CHECKOUT_PATH}"):
         page.locator("#proceedDonateBtn").click()
+    expect(page.locator("#proceedDonateBtn")).to_be_disabled()
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
     expect(page.locator("#proceedDonateBtn")).to_be_disabled()
     with page.expect_event("requestfailed", predicate=lambda req: req.url == ORIGIN + CHECKOUT_PATH):
         page.keyboard.press("Escape")
