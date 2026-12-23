@@ -234,7 +234,7 @@ const CommandPalette = ({ open, onClose, onRun, pinnedSlugs }) => {
           <span style={{ display:'flex', alignItems:'center', gap:6 }}><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
           <span style={{ display:'flex', alignItems:'center', gap:6 }}><Kbd>↵</Kbd> open</span>
           <span style={{ display:'flex', alignItems:'center', gap:6 }}><Kbd>Esc</Kbd> close</span>
-          <span style={{ marginLeft:'auto' }}>ProofMark Studio · v0.6.0</span>
+          <span style={{ marginLeft:'auto' }}>ProofMark Studio · v0.7.0</span>
         </div>
       </div>
     </div>
