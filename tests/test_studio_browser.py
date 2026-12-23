@@ -112,6 +112,19 @@ def test_text_tool_entry(page: Page, case: tuple[str, str, str, str]) -> None:
     expect(page.locator("#inputText")).to_be_visible()
 
 
+def test_related_tool_preserves_inspected_draft(page: Page) -> None:
+    page.goto(f"{ORIGIN}/text?focus=hidden", wait_until="domcontentloaded")
+    _inspect(page)
+    with page.context.expect_page() as event:
+        page.get_by_role("link", name="Cleanup Report (opens in a new tab)").click()
+    related = event.value
+    expect(related).to_have_url(f"{ORIGIN}/text?focus=report")
+    expect(related.locator("#inputText")).to_have_value("")
+    related.close()
+    expect(page.locator("#inputText")).to_have_value("alpha\u200bbeta")
+    expect(page.locator("#outputText")).to_have_text("alphabeta")
+
+
 def test_cleanup_and_json_export(page: Page) -> None:
     page.goto(f"{ORIGIN}/tool/export-cleanup-report", wait_until="domcontentloaded")
     _inspect(page)

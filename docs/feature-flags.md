@@ -113,15 +113,22 @@ Examples:
 
 ## Rollback flow
 
-Broken tool in prod:
+The Studio, PDF and Text Inspector deployments have separate environments.
+To pause a public tool, set its flag to `false` in both the Studio project
+and the service that serves its page, then redeploy both. For example,
+set `TOOL_INSPECT_HIDDEN_ENABLED=false` in Text Inspector and Studio.
 
-```bash
-vercel env add TOOL_<SLUG>_ENABLED false production
-vercel --prod   # or toggle in dashboard
-```
+| Public URL | Set the same flag in |
+|---|---|
+| `/pdf/<slug>` | PDF and Studio |
+| `/text` and the four `/text?focus=...` views | Text Inspector and Studio |
+| `/edit-pdf` | Studio only |
 
-Tile reverts to `"paused"` on the next cache miss (≤60s). Fix forward, then
-remove the env var to re-enable.
+Check the direct PDF or text URL for a pause notice and `noindex`.
+Check that related tools and the Studio sitemap no longer list it. Studio
+keeps a paused notice at the old `/tool/<slug>` link. The editor's direct
+URL returns 404 while paused. Restore the flag in both projects and redeploy
+to resume. These page switches do not disable underlying processing APIs.
 
 ---
 
@@ -135,14 +142,14 @@ but are hidden from every public surface.
 
 | Name | Values | Default | Effect |
 |---|---|---|---|
-| `PROOFMARK_SHOW_ALL_TILES` | `true` / `1` / `on` / `yes` / `enabled` | _(unset / false)_ | When truthy, beta + planned tiles return to the catalog, sitemap, palette, and `/tool/{slug}` router. |
+| `PROOFMARK_SHOW_ALL_TILES` | `true` / `1` / `on` / `yes` / `enabled` | _(unset / false)_ | When truthy, beta + planned tiles return to the catalog, palette, and `/tool/{slug}` router. |
 
 ### Behaviour matrix
 
 | Mode | Catalog UI | `/sitemap.xml` | `/tool/{beta-or-planned-slug}` | `/tool/{live-slug}` |
 |---|---|---|---|---|
-| Live-only (default) | Only live+enabled tiles render. Counts, group chips, popular strip, pinned, workflow views all filter. | Only displayed slugs. | `404` | Redirects to sibling app. |
-| Roadmap (`PROOFMARK_SHOW_ALL_TILES=true`) | Every tile renders with its status pill. | Every displayed slug incl. beta. | Renders the stub with `Return to the hub` + parent-app button. | Redirects to sibling app. |
+| Live-only (default) | Only live+enabled tiles render. Counts, group chips, popular strip, pinned, workflow views all filter. | Enabled live tools only. | `404` | Redirects to sibling app. |
+| Roadmap (`PROOFMARK_SHOW_ALL_TILES=true`) | Every tile renders with its status pill. | Enabled live tools only. | Renders the stub with `Return to the hub` + parent-app button. | Redirects to sibling app. |
 
 ### Interaction with per-tool flags
 

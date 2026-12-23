@@ -56,6 +56,12 @@ def test_static_page_canonical_path(path: str, monkeypatch: pytest.MonkeyPatch) 
     assert "untrusted.example" not in html
 
 
+def test_search_console_verification_in_initial_head() -> None:
+    head = client.get("/").text.split("</head>", 1)[0]
+    tags = re.findall(r'<meta name="google-site-verification" content="([\w-]+)"', head)
+    assert len(tags) == 1
+
+
 def test_home_uses_pinned_production_react() -> None:
     page = client.get("/").text
     assert ".development.js" not in page
