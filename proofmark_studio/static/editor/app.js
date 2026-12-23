@@ -26,6 +26,7 @@ function updateControls() {
   el('redo').disabled = locked || !history.canRedo;
   el('open').disabled = locked;
   el('choose').disabled = busy;
+  el('sample').disabled = busy;
   el('file').disabled = locked;
   if (page) {
     const count = history.current.edits;
@@ -73,10 +74,15 @@ function show(result, message, resetScroll = true) {
   notice(message);
 }
 
-async function openFile(file) {
-  if (!file || busy || editing()) return;
+async function openFile(file, sample = false) {
+  if ((!file && !sample) || busy || editing()) return;
   if (history.dirty && !confirm('Discard the changes you have not downloaded and open another PDF?')) return;
   await perform('Opening PDF in your browser…', async () => {
+    if (sample) {
+      const response = await fetch('/static/editor/sample.pdf');
+      if (!response.ok) throw new Error('Sample unavailable. Try again or choose a PDF.');
+      file = new File([await response.blob()], 'sample.pdf', {type: 'application/pdf'});
+    }
     const bytes = await readPDF(file);
     const result = await processPage({bytes, index: 0});
     history.start(bytes);
@@ -252,6 +258,8 @@ function downloadCopy(fontNote = '') {
   notice(fontNote + 'Download requested. Keep the original until you review your copy.');
 }
 el('download').onclick = () => downloadCopy();
+el('sample').onclick = () => openFile(null, true);
+if (new URLSearchParams(location.search).get('sample') === '1') openFile(null, true);
 window.addEventListener('keydown', keyboard);
 window.addEventListener('beforeunload', event => {
   if (history.dirty || changed()) {

@@ -148,7 +148,7 @@ const CommandPalette = ({ open, onClose, onRun, pinnedSlugs }) => {
     const term = q.trim().toLowerCase();
     if (!term) {
       return [
-        { group:'Popular',   items: tools.filter(t => t.popular).slice(0,6) },
+        { group:'Quick access',   items: tools.filter(t => t.popular).slice(0,6) },
         { group:'Pinned',    items: tools.filter(t => pinnedSlugs.includes(t.slug)).slice(0,4) },
       ];
     }
@@ -275,7 +275,7 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
             </div>
             <div>
               <div style={{ fontSize:22, fontWeight:600, letterSpacing:'-.015em' }}>{tool.title}</div>
-              <div style={{ fontSize:12, color:'var(--text-muted)', fontFamily:'var(--font-mono)', marginTop:4 }}>/tools/{tool.slug}</div>
+              <div style={{ fontSize:12, color:'var(--text-muted)', fontFamily:'var(--font-mono)', marginTop:4 }}>/tool/{tool.slug}</div>
             </div>
           </div>
         </div>
@@ -285,9 +285,9 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:22 }}>
             {[
               { label:'Status',        value: STATUS_LABEL[tool.status] || tool.status },
-              { label:'Max file size', value: `${tool.maxFileSizeMB ?? window.PM_HUB_MAX_FILE_SIZE_MB} MB` },
+              { label:'Input', value: tool.cat === 'proof' ? 'Pasted text' : (tool.maxFileSizeMB || 4) + ' MB total' },
               { label:'Output',        value: tool.output || '—' },
-              { label:'Last updated',  value: formatShortDate(tool.updatedAt || window.PM_HUB_DEFAULT_UPDATED_AT) },
+              { label:'Processing', value: tool.slug === 'edit-pdf' ? 'This browser' : 'Server' },
             ].map(m => (
               <div key={m.label} style={{ padding:'12px 14px', borderRadius:10, background:'var(--bg-elev-2)', border:'1px solid var(--border)' }}>
                 <div style={{ fontSize:10.5, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'.06em', fontFamily:'var(--font-mono)' }}>{m.label}</div>
@@ -298,7 +298,7 @@ const ToolDrawer = ({ tool, onClose, onTogglePin, isPinned }) => {
 
           <div style={{ marginBottom:10, fontSize:11, color:'var(--text-dim)', textTransform:'uppercase', letterSpacing:'.08em', fontWeight:600, fontFamily:'var(--font-mono)' }}>How it works</div>
           <ol style={{ margin:0, paddingLeft:0, listStyle:'none', display:'flex', flexDirection:'column', gap:10 }}>
-            {(tool.steps || ['Drop your files into the workspace','Configure options (preserved between runs)','Download or forward the result']).map((s,i)=>(
+            {(tool.steps || (tool.cat === 'proof' ? ['Paste your text','Inspect the findings','Copy or export the result'] : ['Choose your file','Review the options','Download and check your copy'])).map((s,i)=>(
               <li key={i} style={{ display:'flex', alignItems:'flex-start', gap:12, fontSize:13, color:'var(--text-muted)', lineHeight:1.5 }}>
                 <div style={{ flexShrink:0, width:22, height:22, borderRadius:999, background:`color-mix(in oklab, ${tone} 18%, transparent)`, color:tone, display:'grid', placeItems:'center', fontSize:11, fontWeight:700, fontFamily:'var(--font-mono)' }}>{i+1}</div>
                 <div>{s}</div>
@@ -354,15 +354,6 @@ const ToolTile = ({ tool, onOpen, isPinned }) => {
         minHeight: 168,
       }}
     >
-      {tool.popular && (
-        <span style={{
-          position:'absolute', top:10, right: pinned ? 72 : 10,
-          fontSize:9.5, fontWeight:700, letterSpacing:'.08em', textTransform:'uppercase', fontFamily:'var(--font-mono)',
-          padding:'3px 7px', borderRadius:999, color:tone,
-          background:`color-mix(in oklab, ${tone} 14%, transparent)`,
-          border:`1px solid color-mix(in oklab, ${tone} 30%, transparent)`,
-        }}>Popular</span>
-      )}
       {pinned && (
         <span style={{
           position:'absolute', top:10, right:10,
@@ -421,98 +412,56 @@ const GroupHeader = ({ group, count, onViewAll }) => (
   </div>
 );
 
-/* ---------- Hero: visual-first ---------- */
-const HeroPanel = ({ onOpenPalette, isMobile }) => {
-  const visible = __pmVisible(window.PM_TOOLS);
-  const liveCount = visible.filter(t=>t.status==='live').length;
-
-  // The flying mini-tile cluster behind the hero copy
-  const stack = [
-    { ic:'merge', tone:'#ff7a45', x: 62, y: 6,  r:-8 },
-    { ic:'docx',  tone:'#7cb0ff', x: 72, y: 44, r:5 },
-    { ic:'sig',   tone:'#ff6b8a', x: 86, y: 18, r:10 },
-    { ic:'aa',    tone:'#62e0d9', x: 54, y: 42, r:-4 },
-    { ic:'ai',    tone:'#f0c674', x: 80, y: 64, r:-6 },
-  ];
-
+const HeroPanel = ({ onOpenPalette }) => {
+  const tools = __pmVisible(window.PM_TOOLS);
+  const editor = tools.some(t => t.slug === 'edit-pdf' && t.status === 'live');
   return (
-    <div style={{
-      padding: isMobile ? '24px 20px 20px' : '32px 32px 28px',
-      borderRadius:20, border:'1px solid var(--border)',
-      background:
-        'radial-gradient(1000px 360px at 88% -40%, var(--accent-glow), transparent 60%),' +
-        'linear-gradient(180deg, var(--bg-elev) 0%, var(--bg-elev-2) 100%)',
-      position:'relative', overflow:'hidden', minHeight: isMobile ? 'auto' : 340,
-    }}>
-      {/* Floating tiles cluster — hidden on mobile */}
-      {!isMobile && (
-        <div style={{ position:'absolute', inset:0, pointerEvents:'none' }}>
-          {stack.map((s,i) => (
-            <div key={i} style={{
-              position:'absolute', left:`${s.x}%`, top:`${s.y}%`,
-              transform:`rotate(${s.r}deg)`,
-              width:78, height:78, borderRadius:16,
-              background:`color-mix(in oklab, ${s.tone} 12%, var(--bg-elev))`,
-              border:`1px solid color-mix(in oklab, ${s.tone} 34%, transparent)`,
-              display:'grid', placeItems:'center',
-              boxShadow: `0 14px 30px color-mix(in oklab, ${s.tone} 18%, transparent), var(--shadow-md)`,
-            }}>
-              <Illust name={s.ic} tone={s.tone} size={44}/>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {!isMobile && (
-        <div style={{ position:'absolute', top:20, right:24, display:'flex', alignItems:'center', gap:8, fontSize:11, color:'var(--text-muted)', fontFamily:'var(--font-mono)', textTransform:'uppercase', letterSpacing:'.08em' }}>
-          <span style={{ width:6, height:6, borderRadius:99, background:'var(--live)', animation:'pulseDot 2.2s infinite' }}/>
-          Workspace · online
-        </div>
-      )}
-
-      <div style={{ position:'relative', zIndex:2, maxWidth: isMobile ? '100%' : '56%' }}>
-        <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:11, color:'var(--text-muted)', fontFamily:'var(--font-mono)', textTransform:'uppercase', letterSpacing:'.1em', fontWeight:600 }}>
-          <Glyph name="dot" size={8}/> ProofMark Studio · Working hub
-        </div>
-        <h1 style={{
-          fontFamily:'var(--font-serif)', fontWeight:400,
-          fontSize:'clamp(38px, 5vw, 60px)', lineHeight:1.02,
-          letterSpacing:'-.02em', margin:'14px 0 10px',
-        }}>
-          Every PDF tool<br/>
-          you need, <em style={{ fontStyle:'italic', color:'var(--accent)' }}>in one studio</em>.
-        </h1>
-        <p style={{ fontSize:14.5, lineHeight:1.6, color:'var(--text-muted)', margin:'0 0 22px', maxWidth:'46ch' }}>
-          Merge, split, convert, sign, compress, and proofread — organized like a real workspace. Private, keyboard-first, built for document craft.
-        </p>
-        <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-          <button onClick={onOpenPalette} style={{ display:'flex', alignItems:'center', gap:8, padding:'11px 16px', borderRadius:11, background:'var(--accent)', color:'var(--accent-ink)', border:0, fontSize:13, fontWeight:600, cursor:'pointer' }}>
-            <Glyph name="search" size={14}/> Find a tool <kbd style={{ fontFamily:'var(--font-mono)', fontSize:10.5, padding:'1px 5px', borderRadius:4, background:'color-mix(in oklab, var(--accent-ink) 14%, transparent)', marginLeft:6 }}>⌘K</kbd>
-          </button>
+    <section className="start-panel" aria-labelledby="start-title">
+      <div>
+        <div className="start-kicker">ProofMark Studio</div>
+        <h1 id="start-title">PDF and text tools</h1>
+        <p>{editor
+          ? 'Edit PDF text in your browser. Your file stays on this device while you use the editor.'
+          : 'Organize documents, convert files and check text.'}</p>
+        <div className="start-actions">
+          {editor ? <>
+            <a className="start-primary" href="/edit-pdf" onClick={() => recordRecent('edit-pdf')}>
+              <Glyph name="pencil" size={16}/> Edit a PDF
+            </a>
+            <a href="/edit-pdf?sample=1" onClick={() => recordRecent('edit-pdf')}>Try a sample PDF</a>
+          </> : <button onClick={onOpenPalette}>Find a tool</button>}
         </div>
       </div>
-
-      <div style={{ position:'relative', zIndex:2, display:'flex', alignItems:'baseline', gap:10, marginTop:26, paddingTop:22, borderTop:'1px solid var(--border)' }}>
-        <div style={{ fontFamily:'var(--font-serif)', fontSize:32, lineHeight:1, fontWeight:400, letterSpacing:'-.02em' }}>{liveCount}</div>
-        <span style={{ width:6, height:6, borderRadius:99, background:'var(--live)' }}/>
-        <div style={{ fontSize:11, color:'var(--text-muted)', fontFamily:'var(--font-mono)', textTransform:'uppercase', letterSpacing:'.06em' }}>tools live</div>
-      </div>
-    </div>
+      {editor && <a className="start-preview" href="/edit-pdf?sample=1" aria-label="Edit the example project brief">
+        <span className="start-paper" aria-hidden="true">
+          <small>North Street &nbsp; / &nbsp; Design</small>
+          <strong>Project brief</strong>
+          <span>Design review</span>
+          <small>Meeting date</small>
+          <span><mark>Friday, April 16</mark></span>
+          <i/><i/>
+        </span>
+      </a>}
+    </section>
   );
 };
 
 /* ---------- Popular strip ---------- */
 const PopularStrip = ({ onOpen, isMobile, isPinned }) => {
-  const pops = __pmVisible(window.PM_TOOLS).filter(t => t.popular);
+  const tools = __pmVisible(window.PM_TOOLS);
+  const pops = tools.filter(t => t.popular && t.status === 'live' && t.slug !== 'edit-pdf');
+  if (!pops.length) return null;
   return (
     <div>
       <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:14 }}>
         <Glyph name="star" size={15}/>
-        <div style={{ fontSize:11, color:'var(--text-muted)', fontFamily:'var(--font-mono)', textTransform:'uppercase', letterSpacing:'.1em', fontWeight:600 }}>Popular right now</div>
+        <div style={{ fontSize:11, color:'var(--text-muted)', fontFamily:'var(--font-mono)', textTransform:'uppercase', letterSpacing:'.1em', fontWeight:600 }}>Quick access</div>
         <div style={{ flex:1, height:1, background:'var(--border)' }}/>
       </div>
-      <div style={{ display:'grid', gridTemplateColumns: isMobile ? 'repeat(auto-fill, minmax(160px, 1fr))' : `repeat(${Math.min(pops.length, 8)}, 1fr)`, gap:12 }}>
-        {pops.map(t => <ToolTile key={t.slug} tool={t} onOpen={onOpen} isPinned={isPinned}/>)}
+      <div className="tool-links">
+        {pops.map(t => <a key={t.slug} href={'/tool/' + t.slug} onClick={() => recordRecent(t.slug)}>
+          <Illust name={t.icon} tone="var(--accent)" size={24}/>{t.title}
+        </a>)}
       </div>
     </div>
   );
@@ -822,7 +771,10 @@ const App = () => {
               <HeroPanel onOpenPalette={() => setPaletteOpen(true)} isMobile={isMobile}/>
               <PopularStrip onOpen={onRun} isMobile={isMobile} isPinned={isPinned}/>
               <GroupedCatalog onOpen={onRun} activeGroup={'all'} onSetGroup={()=>{}} isMobile={isMobile} isPinned={isPinned}/>
-              <PlatformMap/>
+              <footer className="site-links">
+                <a href="/about">About</a><a href="/privacy">Privacy</a>
+                <a href="/terms">Terms</a><a href="/changelog">Changelog</a>
+              </footer>
               <YourRecentTools onOpen={onRun} isMobile={isMobile}/>
             </div>
           )}
@@ -874,7 +826,7 @@ const App = () => {
  * Hub serves /api/tools as source of truth for { status, url } per slug.
  * We merge that into the React catalog (window.PM_TOOLS) BEFORE first render
  * so status pills + drawer targets reflect whatever the backend currently says.
- * Falls back to hardcoded values after a 600ms timeout so offline dev still works. */
+ * Keep the server-rendered directory usable if the live registry is unavailable. */
 const __pmSyncFromBackend = async () => {
   try {
     const res = await fetch('/api/tools', { cache: 'no-store' });
@@ -883,7 +835,7 @@ const __pmSyncFromBackend = async () => {
     const serverTools = payload.tools || {};
     window.PM_TOOLS.forEach(t => {
       const s = serverTools[t.slug];
-      if (!s) return;
+      if (!s) { t.hidden = true; return; }
       if (s.status) t.status = s.status;
       if (s.url)    t.url    = s.url;  // drawer keeps this for potential deep-link
       // Flag-downgraded live tools carry `paused: true` so the pill can show it.
@@ -893,15 +845,14 @@ const __pmSyncFromBackend = async () => {
       t.hidden = s.display === false;
     });
   } catch (err) {
-    console.warn('[registry] sync failed, using hardcoded catalog', err);
+    console.warn('[registry] Live catalog unavailable. Keeping the directory.', err);
+    return;
   }
+  __pmMount();
 };
 
 const __pmMount = () => {
   ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 };
 
-Promise.race([
-  __pmSyncFromBackend(),
-  new Promise(resolve => setTimeout(resolve, 600)),
-]).then(__pmMount);
+__pmSyncFromBackend();

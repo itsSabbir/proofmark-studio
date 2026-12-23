@@ -1,0 +1,54 @@
+@font-face{font-family:Geist;src:url(/static/fonts/Geist-Regular.ttf);font-display:swap}
+@font-face{font-family:Geist;src:url(/static/fonts/Geist-Bold.ttf);font-weight:600 800;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/static/fonts/GeistMono-Regular.ttf);font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(/static/fonts/InstrumentSerif-Regular.ttf);font-display:swap}
+body :focus-visible {outline:3px solid var(--accent);outline-offset:4px}
+.discovery {position:relative;max-width:1160px;margin:auto;padding:clamp(20px,5vw,68px)}
+.discovery h1,.discovery h2,.start-panel h1 {font:400 clamp(44px,5.2vw,76px)/1.02 var(--font-serif);margin:14px 0}
+.discovery h2 {font-size:32px}
+.discovery p,.start-panel p {color:var(--text-muted);line-height:1.55}
+.discovery a {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.discovery-list {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));list-style:none;padding:0}
+.discovery-item {padding:18px;border:1px solid var(--border-strong);border-radius:14px;background:var(--bg-elev)}
+.discovery-description {font-size:14px;margin:6px 0 0}
+.discovery-group {margin-top:32px}
+.discovery-kicker,.start-kicker {font:600 12px var(--font-mono);letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+.start-panel {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:clamp(24px,3vw,46px);border:1px solid var(--border-strong);border-radius:22px;
+  background:radial-gradient(ellipse at 90% 75%,var(--accent-glow),transparent 62%),var(--bg-elev)}
+.start-panel h1 {letter-spacing:-.025em}
+.start-panel p {max-width:44ch;margin:0 0 24px;font-size:16px;color:var(--text)}
+.start-actions,.tool-links,.site-links {display:flex;flex-wrap:wrap;gap:10px}
+.start-actions a,.start-actions button,.tool-links a {display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:46px;padding:10px 17px;border-radius:11px;border:1px solid var(--border-strong);font-size:14px;font-weight:600;
+  color:var(--text);background:var(--bg-elev);cursor:pointer}
+.start-actions .start-primary {color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.start-actions a:hover,.start-actions button:hover,.tool-links a:hover {border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.start-preview {align-self:stretch;position:relative;flex:0 0 35%;max-width:400px;min-height:200px}
+.start-paper {display:flex;flex-direction:column;position:absolute;left:0;top:7%;width:97%;padding:10% 11% 18%;
+  border-radius:8px;background:#fafbff;color:#172140;transform:rotate(6deg);box-shadow:0 18px 46px #09163338,-14px 12px #bacdf9;
+  font:400 clamp(13px,1.12vw,18px)/1.55 var(--font-sans);transition:transform .18s ease}
+.start-preview:hover .start-paper {transform:translateY(-6px) rotate(3deg)}
+.start-paper small {color:#2757cb;font-size:.67em;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+.start-paper strong {font-size:1.8em;margin-top:.5em;letter-spacing:-.03em}
+.start-paper small:nth-of-type(2) {padding-top:1.6em;margin-top:1.6em;border-top:1px solid #d4dae6}
+.start-paper mark {background:#c5dcff;color:inherit;border-right:2px solid #2757cb}
+.start-paper i {width:96%;height:5px;border-radius:4px;background:#dee6f5;margin-top:1em}
+.start-paper i:last-child {width:63%}
+.tool-links a {flex:1 1 auto;padding:12px;min-width:110px;font-size:13px}
+.site-links {gap:20px;color:var(--text-muted);font-size:14px}
+.site-links a:hover {text-decoration:underline}
+@media(max-width:960px) {
+  .start-preview {display:none}
+  .start-panel p {font-size:15px}
+  .start-actions a {padding:10px 14px}
+}
+@media(max-width:520px) {
+  .start-panel {padding:22px 18px}
+  .start-actions {display:grid}
+  .tool-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool-links a {justify-content:flex-start;padding:10px 8px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .start-preview .start-paper {transition:none}
+}

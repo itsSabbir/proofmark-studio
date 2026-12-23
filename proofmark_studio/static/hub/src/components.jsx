@@ -268,7 +268,7 @@ const Sidebar = ({ active, onSelect, onOpenPalette, density, isMobile, open, onC
             </div>
             <div style={{ lineHeight:1.2, fontSize:12 }}>
               <div style={{ fontWeight:500 }}>My workspace</div>
-              <div style={{ color:'var(--text-muted)', fontSize:10.5, fontFamily:'var(--font-mono)' }}>Local · Free</div>
+              <div style={{ color:'var(--text-muted)', fontSize:10.5, fontFamily:'var(--font-mono)' }}>Tool directory</div>
             </div>
           </div>
         </div>
@@ -312,8 +312,7 @@ const Topbar = ({ onOpenPalette, onOpenTweaks, breadcrumb, isMobile, onToggleSid
           background:'var(--bg-elev)', border:'1px solid var(--border)',
           fontSize:11.5, color:'var(--text-muted)', fontFamily:'var(--font-mono)',
         }}>
-          <span style={{ width:6, height:6, borderRadius:99, background:'var(--live)', animation:'pulseDot 2.2s infinite' }}/>
-          All systems operational
+          <a href="/privacy">File privacy</a>
         </div>
       )}
       <button onClick={onOpenPalette} style={{

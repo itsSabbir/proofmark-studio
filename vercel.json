@@ -9,6 +9,7 @@
     { "source": "/api/tools",          "destination": "/web_app.py" },
     { "source": "/api/studio-map",     "destination": "/web_app.py" },
     { "source": "/api/local-projects", "destination": "/web_app.py" },
+    { "source": "/api/analyze",        "destination": "https://proofmark.sabbir.ca/api/analyze" },
     { "source": "/api/:path*",         "destination": "https://proofmark-pdf.vercel.app/api/:path*" },
     { "source": "/icon.svg",           "destination": "https://proofmark-pdf.vercel.app/icon.svg" },
     { "source": "/pdf/:path*",         "destination": "https://proofmark-pdf.vercel.app/:path*" },
@@ -43,6 +44,12 @@
       "source": "/static/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, s-maxage=604800" }
+      ]
+    },
+    {
+      "source": "/static/editor/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, must-revalidate" }
       ]
     },
     {

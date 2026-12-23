@@ -109,7 +109,7 @@ TOOLS: Dict[str, Dict[str, object]] = {
     "pdf-reader":         _t("Reader",          "Focused reading experience.",                          "edit",         "beta",    "proofmark-pdf"),
     "number-pages":       _t("Number Pages",    "Add running page numbers.",                            "edit",         "live",    "proofmark-pdf", "/number-pages"),
     "crop-pdf":           _t("Crop PDF",        "Crop edges and reset trim.",                           "edit",         "live",    "proofmark-pdf", "/crop-pdf"),
-    "redact-pdf":         _t("Redact PDF",      "Permanently remove sensitive content.",                "edit",         "live",    "proofmark-pdf", "/redact-pdf"),
+    "redact-pdf":         _t("Redact PDF",      "Cover matches in searchable page text.",                "edit",         "live",    "proofmark-pdf", "/redact-pdf"),
     "watermark-pdf":      _t("Watermark PDF",   "Brand, legal, and draft watermarks.",                  "edit",         "live",    "proofmark-pdf", "/watermark-pdf"),
     "pdf-form-filler":    _t("Form Filler",     "Fill forms and flatten to PDF.",                       "edit",         "live",    "proofmark-pdf", "/pdf-form-filler"),
 
@@ -118,7 +118,7 @@ TOOLS: Dict[str, Dict[str, object]] = {
     "request-signatures": _t("Request Signatures","Route documents for signature.",                     "sign",         "beta",    "proofmark-pdf"),
     "unlock-pdf":         _t("Unlock PDF",        "Remove access restrictions when allowed.",           "sign",         "live",    "proofmark-pdf", "/unlock-pdf"),
     "protect-pdf":        _t("Protect PDF",       "Add password and protection layers.",                "sign",         "live",    "proofmark-pdf", "/protect-pdf"),
-    "flatten-pdf":        _t("Flatten PDF",       "Flatten annotations and interactive layers.",        "sign",         "live",    "proofmark-pdf", "/flatten-pdf"),
+    "flatten-pdf":        _t("Flatten PDF",       "Make interactive form values read-only.",        "sign",         "live",    "proofmark-pdf", "/flatten-pdf"),
 
     # ── Proofing (text-cleaner) ───────────────────────────────────────
     "text-inspection":      _t("Text Inspection",   "Hidden chars, normalize whitespace, typography.",  "proof",        "live",    "text-cleaner"),

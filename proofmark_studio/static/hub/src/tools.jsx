@@ -14,20 +14,14 @@ const CATEGORIES = [
 // Grouping with colors, for the SmallPDF-style section layout
 const GROUPS = [
   { id:'organize', label:'Organize PDF',        tone:'#ff7a45', pastel:'#3a1f10', desc:'Reshape documents: merge, split, reorder, compress.' },
-  { id:'convert-from', label:'Convert from PDF', tone:'#a57cff', pastel:'#1f1533', desc:'Turn PDFs into Word, Excel, images, text, HTML.' },
-  { id:'convert-to',   label:'Convert to PDF',   tone:'#7cb0ff', pastel:'#0f2036', desc:'Create PDFs from Word, images, HTML, markdown, OCR.' },
+  { id:'convert-from', label:'Convert from PDF', tone:'#a57cff', pastel:'#1f1533', desc:'Export pages as images or extract text.' },
+  { id:'convert-to',   label:'Convert to PDF',   tone:'#7cb0ff', pastel:'#0f2036', desc:'Create PDF documents from images.' },
   { id:'edit',     label:'View & Edit',         tone:'#5ee59b', pastel:'#0f2a1c', desc:'Annotate, number, crop, redact, watermark.' },
   { id:'sign',     label:'Sign & Secure',       tone:'#ff6b8a', pastel:'#2e1018', desc:'Sign, protect, unlock, flatten documents.' },
   { id:'proof',    label:'Proofing',            tone:'#62e0d9', pastel:'#0b2a2a', desc:'Hidden characters, whitespace, typography, reports.' },
   { id:'ai',       label:'AI PDF',              tone:'#f0c674', pastel:'#2a2210', desc:'Assistants, chat, summaries, translation.' },
   { id:'workflow', label:'Workflow',            tone:'#8a96b8', pastel:'#161a24', desc:'Intake, review, delivery, standards, publishing.' },
 ];
-
-// Catalog-wide honest defaults surfaced in the tool drawer.
-// Per-tool overrides (`maxFileSizeMB`, `updatedAt`) take precedence when set.
-// 512 MB matches the real upload cap; bumped together with the upstream PDF service.
-const HUB_MAX_FILE_SIZE_MB = 512;
-const CATALOG_UPDATED_AT = '2026-04-23';
 
 // `icon` renders the tile illustration; `output` is the result type shown in the drawer.
 const TOOLS = [
@@ -68,7 +62,7 @@ const TOOLS = [
   { slug:'pdf-reader',      title:'Reader',          group:'edit',  cat:'edit',  status:'beta',    icon:'book',   output:'Reader view', desc:'Focused reading experience.' },
   { slug:'number-pages',    title:'Number Pages',    group:'edit',  cat:'edit',  status:'live',    icon:'hash',   output:'PDF',         desc:'Add running page numbers.' },
   { slug:'crop-pdf',        title:'Crop PDF',        group:'edit',  cat:'edit',  status:'live',    icon:'crop',   output:'PDF',         desc:'Crop edges and reset trim.' },
-  { slug:'redact-pdf',      title:'Redact PDF',      group:'edit',  cat:'edit',  status:'live',    icon:'redact', output:'Redacted PDF', desc:'Permanently remove sensitive content.' },
+  { slug:'redact-pdf',      title:'Redact PDF',      group:'edit',  cat:'edit',  status:'live',    icon:'redact', output:'Redacted PDF', desc:'Cover matches in searchable page text.' },
   { slug:'watermark-pdf',   title:'Watermark PDF',   group:'edit',  cat:'edit',  status:'live',    icon:'water',  output:'PDF',         desc:'Brand, legal, and draft watermarks.' },
   { slug:'pdf-form-filler', title:'Form Filler',     group:'edit',  cat:'edit',  status:'live',    icon:'form',   output:'PDF',         desc:'Fill forms and flatten to PDF.' },
 
@@ -77,7 +71,7 @@ const TOOLS = [
   { slug:'request-signatures', title:'Request Signatures',group:'sign', cat:'sign', status:'beta',    icon:'send',   output:'Signature link', desc:'Route documents for signature.' },
   { slug:'unlock-pdf',         title:'Unlock PDF',        group:'sign', cat:'sign', status:'live',    icon:'unlock', output:'PDF',           desc:'Remove access restrictions when allowed.' },
   { slug:'protect-pdf',        title:'Protect PDF',       group:'sign', cat:'sign', status:'live',    icon:'lock',   output:'Protected PDF', desc:'Add password and protection layers.' },
-  { slug:'flatten-pdf',        title:'Flatten PDF',       group:'sign', cat:'sign', status:'live',    icon:'layers', output:'PDF',           desc:'Flatten annotations and interactive layers.' },
+  { slug:'flatten-pdf',        title:'Flatten PDF',       group:'sign', cat:'sign', status:'live',    icon:'layers', output:'PDF',           desc:'Make interactive form values read-only.' },
 
   // PROOF
   { slug:'text-inspection',      title:'Text Inspection',   group:'proof', cat:'proof', status:'live', pin:true, icon:'aa',     output:'Report', desc:'Hidden chars, normalize whitespace, typography.', popular:true },
@@ -103,5 +97,3 @@ const TOOLS = [
 window.PM_CATEGORIES = CATEGORIES;
 window.PM_GROUPS = GROUPS;
 window.PM_TOOLS = TOOLS;
-window.PM_HUB_MAX_FILE_SIZE_MB = HUB_MAX_FILE_SIZE_MB;
-window.PM_HUB_DEFAULT_UPDATED_AT = CATALOG_UPDATED_AT;

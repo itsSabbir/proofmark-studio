@@ -30,6 +30,7 @@ classifiers = [
 editor-tests = [
   "playwright>=1.50",
   "pypdf>=5.0",
+  "pypdfium2>=4.30",
 ]
 dev = [
   "pytest>=7.0",

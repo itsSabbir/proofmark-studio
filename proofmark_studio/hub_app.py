@@ -20,7 +20,7 @@ from typing import Dict, Optional
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -31,7 +31,7 @@ try:  # pragma: no cover - env loading is best-effort
 except ImportError:
     pass
 
-from proofmark_studio import __version__
+from proofmark_studio import __version__, discovery
 from proofmark_studio import feature_flags as _flags
 from proofmark_studio import markdown_lite as _md
 from proofmark_studio import og_image as _og
@@ -108,15 +108,16 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # ─── Routes ───────────────────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
-def hub_index() -> FileResponse:
+def hub_index() -> HTMLResponse:
     """Serve the React SPA shell."""
     if not HUB_INDEX.exists():
         raise HTTPException(status_code=500, detail="Hub assets missing; reinstall required.")
-    return FileResponse(str(HUB_INDEX), media_type="text/html")
+    html = discovery.render_home(HUB_INDEX.read_text(encoding="utf-8"))
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/edit-pdf", response_class=HTMLResponse)
-def edit_pdf() -> FileResponse:
+def edit_pdf() -> HTMLResponse:
     """Serve the hub-native editor when its feature flag is enabled."""
     if not _flags.is_enabled("edit-pdf"):
         logging.info("[tool:edit] Direct editor request rejected: feature disabled")
@@ -125,7 +126,32 @@ def edit_pdf() -> FileResponse:
         logging.error("[tool:edit] Editor shell is missing")
         raise HTTPException(status_code=500, detail="Editor assets missing; reinstall required.")
     logging.info("[tool:edit] Serving the editor")
-    return FileResponse(str(EDITOR_INDEX), media_type="text/html")
+    html = EDITOR_INDEX.read_text(encoding="utf-8").replace(
+        "<!--editor-head-->", discovery.editor_head()
+    )
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/merge-pdf", include_in_schema=False)
+@app.get("/split-pdf", include_in_schema=False)
+def pdf_shortcut(request: Request) -> RedirectResponse:
+    """Keep navigation from PDF tool pages behind the catalog feature flags."""
+    return RedirectResponse("/tool" + request.url.path)
+
+
+@app.get("/donate/cancel", include_in_schema=False)
+def donation_cancel() -> RedirectResponse:
+    return RedirectResponse("/")
+
+
+@app.get("/donate/success", include_in_schema=False)
+def donation_return() -> HTMLResponse:
+    page = _minimal_page(
+        "Thank you for visiting ProofMark",
+        "<p>Check your Stripe receipt to confirm the payment and amount.</p>",
+    )
+    page.headers["X-Robots-Tag"] = "noindex"
+    return page
 
 
 @app.get("/go/proofmark-pdf", include_in_schema=False)
@@ -390,15 +416,13 @@ def _minimal_page(title: str, body_html: str) -> HTMLResponse:
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy() -> HTMLResponse:
     body = (
-        "<p><strong>What we collect.</strong> Nothing about you. ProofMark Studio "
-        "has no accounts, no analytics, no third-party trackers, no cookies set by us. "
-        "Standard server access logs (IP address, request path, timestamp) may be "
-        "retained by our hosting provider for abuse and reliability monitoring.</p>"
-        "<p><strong>How files are processed.</strong> When you upload a file to a "
-        "tool, it is sent to our server for processing and held in memory only for "
-        "the duration of that single request. We do not write your files to disk, "
-        "do not retain them after the response is sent, and do not share them with "
-        "third parties.</p>"
+        "<p><strong>How the tools work.</strong> Edit PDF processes your document "
+        "in your browser. Other PDF tools send uploaded files to our PDF service. "
+        "Text inspection sends your input to our text service for analysis. "
+        "Avoid submitting sensitive material to hosted tools.</p>"
+        "<p><strong>Site data.</strong> Your preferences are saved in this browser. "
+        "Our hosting provider may retain standard access logs, such as IP address, "
+        "request path and timestamp. Stripe handles checkout on its own site.</p>"
         "<p><strong>What we do not do.</strong> We do not train models on your "
         "files. We do not sell or share data. We do not embed marketing pixels.</p>"
         "<p><strong>AI tools (currently disabled).</strong> If and when AI-backed "
@@ -623,7 +647,9 @@ def local_projects_page() -> HTMLResponse:
         "<li><a href='/go/text-inspection'>Text Inspection</a> \u2014 hidden chars, whitespace, typography (:8000)</li>"
         "</ul>"
     )
-    return _minimal_page("Local project inventory", body)
+    page = _minimal_page("Local project inventory", body)
+    page.headers["X-Robots-Tag"] = "noindex"
+    return page
 
 
 # HEAD support so Twitter/Facebook/LinkedIn validators that ping
@@ -658,29 +684,31 @@ def og_card(slug: str) -> Response:
 
 
 @app.get("/robots.txt", response_class=Response)
-def robots(request: Request) -> Response:
-    origin = str(request.base_url).rstrip("/")
+def robots() -> Response:
+    origin = discovery.public_origin()
     body = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {origin}/sitemap.xml\n"
     return Response(content=body, media_type="text/plain")
 
 
-CONTENT_PAGES = ("/", "/about", "/changelog", "/privacy", "/terms", "/local-projects")
+CONTENT_PAGES = ("/", "/about", "/changelog", "/privacy", "/terms")
 
 
 @app.get("/sitemap.xml", response_class=Response)
-def sitemap(request: Request) -> Response:
+def sitemap() -> Response:
     """Enumerate content pages + every live/beta tool the hub advertises.
 
     Flag-disabled tools (TOOL_<SLUG>_ENABLED=false) drop out so crawlers
     don't index pages that resolve to a 'paused' stub.
     """
-    origin = str(request.base_url).rstrip("/")
+    origin = discovery.public_origin()
     # Only advertise tools that actually render for end users.
     tool_paths = [
         f"/tool/{slug}"
         for slug, entry in _registry.TOOLS.items()
         if _flags.is_displayed(slug, entry)
     ]
+    if _flags.is_enabled("edit-pdf"):
+        tool_paths.append("/edit-pdf")
     tags = "".join(
         f"<url><loc>{origin}{p}</loc></url>"
         for p in (*CONTENT_PAGES, *sorted(tool_paths))
