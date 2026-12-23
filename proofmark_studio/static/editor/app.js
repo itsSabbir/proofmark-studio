@@ -26,7 +26,7 @@ function updateControls() {
   el('redo').disabled = locked || !history.canRedo;
   el('open').disabled = locked;
   el('choose').disabled = busy;
-  el('sample').disabled = busy;
+  if (el('sample')) el('sample').disabled = busy;
   el('file').disabled = locked;
   if (page) {
     const count = history.current.edits;
@@ -258,7 +258,7 @@ function downloadCopy(fontNote = '') {
   notice(fontNote + 'Download requested. Keep the original until you review your copy.');
 }
 el('download').onclick = () => downloadCopy();
-el('sample').onclick = () => openFile(null, true);
+el('sample')?.addEventListener('click', () => openFile(null, true));
 if (new URLSearchParams(location.search).get('sample') === '1') openFile(null, true);
 window.addEventListener('keydown', keyboard);
 window.addEventListener('beforeunload', event => {

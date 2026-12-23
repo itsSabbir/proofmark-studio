@@ -56,6 +56,8 @@ def test_donation_return_never_asserts_a_payment() -> None:
 def test_editor_demo_is_flagged(monkeypatch: pytest.MonkeyPatch) -> None:
     page = client.get("/edit-pdf")
     assert 'id="sample"' in page.text
+    from proofmark_studio import __version__
+    assert f'/static/editor/app.js?v={__version__}' in page.text
     assert "sample" in client.get("/").text
     monkeypatch.setenv("TOOL_EDIT_PDF_ENABLED", "false")
     assert client.get("/edit-pdf").status_code == 404

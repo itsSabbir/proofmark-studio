@@ -128,7 +128,7 @@ def edit_pdf() -> HTMLResponse:
     logging.info("[tool:edit] Serving the editor")
     html = EDITOR_INDEX.read_text(encoding="utf-8").replace(
         "<!--editor-head-->", discovery.editor_head()
-    )
+    ).replace("__EDITOR_VERSION__", __version__)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
