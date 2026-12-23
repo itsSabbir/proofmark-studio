@@ -107,12 +107,20 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 # ─── Routes ───────────────────────────────────────────────────────────────
+def _with_donation_link(html: str) -> str:
+    link = (
+        '<a class="donation-link" href="/donate" target="_blank" rel="noopener noreferrer" '
+        'aria-label="Donate (opens in a new tab)">Donate</a>'
+    )
+    return html.replace("<!--donation-link-->", link if _flags.is_enabled("donations") else "")
+
+
 @app.get("/", response_class=HTMLResponse)
 def hub_index() -> HTMLResponse:
     """Serve the React SPA shell."""
     if not HUB_INDEX.exists():
         raise HTTPException(status_code=500, detail="Hub assets missing; reinstall required.")
-    html = discovery.render_home(HUB_INDEX.read_text(encoding="utf-8"))
+    html = _with_donation_link(discovery.render_home(HUB_INDEX.read_text(encoding="utf-8")))
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -129,6 +137,7 @@ def edit_pdf() -> HTMLResponse:
     html = EDITOR_INDEX.read_text(encoding="utf-8").replace(
         "<!--editor-head-->", discovery.editor_head()
     ).replace("__EDITOR_VERSION__", __version__)
+    html = _with_donation_link(html)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
@@ -137,6 +146,19 @@ def edit_pdf() -> HTMLResponse:
 def pdf_shortcut(request: Request) -> RedirectResponse:
     """Keep navigation from PDF tool pages behind the catalog feature flags."""
     return RedirectResponse("/tool" + request.url.path)
+
+
+@app.get("/donate", response_class=HTMLResponse, include_in_schema=False)
+def donate() -> HTMLResponse:
+    """Keep the original document open while the donor chooses an amount."""
+    headers = {"Cache-Control": "no-store", "X-Robots-Tag": "noindex"}
+    if not _flags.is_enabled("donations"):
+        logging.info("[donate] Donations paused")
+        page = _minimal_page("Donations paused", "<p>Please try again later.</p>")
+        page.status_code = 503
+        page.headers.update(headers)
+        return page
+    return HTMLResponse((PACKAGE_ROOT / "donate.html").read_text(encoding="utf-8"), headers=headers)
 
 
 @app.get("/donate/cancel", include_in_schema=False)

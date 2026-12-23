@@ -278,6 +278,8 @@ const Sidebar = ({ active, onSelect, onOpenPalette, density, isMobile, open, onC
 };
 
 /* ---------- Topbar ---------- */
+// Read the server-side flag before React replaces the directory.
+const showDonations = Boolean(document.querySelector('.discovery .donation-link'));
 const Topbar = ({ onOpenPalette, onOpenTweaks, breadcrumb, isMobile, onToggleSidebar }) => (
   <div style={{
     display:'flex', alignItems:'center', gap: isMobile ? 10 : 14,
@@ -297,14 +299,18 @@ const Topbar = ({ onOpenPalette, onOpenTweaks, breadcrumb, isMobile, onToggleSid
       </button>
     )}
     <div style={{ display:'flex', alignItems:'center', gap:10, fontSize:13, color:'var(--text-muted)', minWidth:0 }}>
-      {breadcrumb.map((b,i) => (
+      {breadcrumb.map((b,i) => isMobile && i < breadcrumb.length - 1 ? null : (
         <React.Fragment key={i}>
-          {i>0 && <span style={{ color:'var(--text-dim)' }}>/</span>}
-          <span style={{ color: i===breadcrumb.length-1 ? 'var(--text)' : 'var(--text-muted)', fontWeight: i===breadcrumb.length-1 ? 500 : 400 }}>{b}</span>
+          {!isMobile && i>0 && <span style={{ color:'var(--text-dim)' }}>/</span>}
+          <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', color: i===breadcrumb.length-1 ? 'var(--text)' : 'var(--text-muted)', fontWeight: i===breadcrumb.length-1 ? 500 : 400 }}>{b}</span>
         </React.Fragment>
       ))}
     </div>
     <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
+      {showDonations && (
+        <a className="donation-link" href="/donate" target="_blank" rel="noopener noreferrer"
+           aria-label="Donate (opens in a new tab)">Donate</a>
+      )}
       {!isMobile && (
         <div style={{
           display:'flex', alignItems:'center', gap:8,

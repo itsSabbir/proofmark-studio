@@ -3,6 +3,13 @@
 @font-face{font-family:"Geist Mono";src:url(/static/fonts/GeistMono-Regular.ttf);font-display:swap}
 @font-face{font-family:"Instrument Serif";src:url(/static/fonts/InstrumentSerif-Regular.ttf);font-display:swap}
 body :focus-visible {outline:3px solid var(--accent);outline-offset:4px}
+a.donation-link {
+  display: inline-flex; align-items: center; flex-shrink: 0; min-height: 36px; padding: 6px 13px;
+  border: 1px solid currentColor; border-radius: 999px; color: var(--accent);
+  font-weight: 700; font-size: 13px; text-decoration: none;
+}
+a.donation-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.discovery .donation-link {margin-top:12px}
 .discovery {position:relative;max-width:1160px;margin:auto;padding:clamp(20px,5vw,68px)}
 .discovery h1,.discovery h2,.start-panel h1 {font:400 clamp(44px,5.2vw,76px)/1.02 var(--font-serif);margin:14px 0}
 .discovery h2 {font-size:32px}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Support Proofmark | ProofMark Studio</title>
+  <link rel="icon" href="/static/hub/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/editor/editor.css">
+  <script defer src="/static/hub/src/donate.js"></script>
+  <style>
+    body { display: grid; min-height: 100dvh; place-items: center; padding: 24px 16px; }
+    main { width: min(100%, 460px); min-width: 0; }
+    .brand { width: fit-content; margin-bottom: 30px; }
+    h1 { font: 400 clamp(40px, 9vw, 54px)/1.1 var(--serif); margin-bottom: 10px; }
+    form { margin: 24px 0 20px; padding: clamp(16px, 5vw, 28px); display: grid;
+      border: 1px solid var(--line); border-radius: 16px; background: var(--surface); gap: 14px; }
+    label { font-weight: bold; }
+    input { width: 100%; font-size: 22px; background: var(--bg); }
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--wash); }
+    #donateError { color: var(--danger); }
+    .primary { min-height: 48px; margin-top: 6px; font-size: 16px; }
+    #limits, .note { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/">
+      <img src="/static/hub/mark.svg" width="26" height="26" alt="">ProofMark Studio
+    </a>
+    <h1>Support Proofmark</h1>
+    <p>A one-time donation supports all the PDF and text tools in ProofMark Studio.</p>
+    <form id="donation" novalidate>
+      <label for="donateAmount">Amount in USD</label>
+      <div class="presets">
+        <button type="button" data-amount="5" aria-pressed="true">$5</button>
+        <button type="button" data-amount="10" aria-pressed="false">$10</button>
+        <button type="button" data-amount="25" aria-pressed="false">$25</button>
+      </div>
+      <input id="donateAmount" type="number" inputmode="decimal" min="1" max="500" step="0.01"
+             value="5" required aria-describedby="limits donateError">
+      <p id="limits">Choose a preset or enter $1 to $500.</p>
+      <p id="donateError" role="alert" hidden></p>
+      <button class="primary" type="submit" id="proceedDonateBtn" disabled>Continue to Stripe</button>
+      <noscript>Enable JavaScript to continue to Stripe.</noscript>
+    </form>
+    <p class="note">You can review the total and currency on Stripe before paying.</p>
+  </main>
+</body>
+</html>

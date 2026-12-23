@@ -176,6 +176,7 @@ def _directory() -> str:
         '<h1>PDF and text tools</h1>'
         '<p>Choose a tool to organize PDFs, edit text, or review documents. '
         'Some tools require JavaScript.</p>'
+        '<!--donation-link-->'
         '</div>'
         f'{sample}{groups}'
         '</section>'
