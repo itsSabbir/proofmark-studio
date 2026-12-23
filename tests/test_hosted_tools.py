@@ -31,7 +31,7 @@ if not valid_origin:
     raise pytest.UsageError("PROOFMARK_TEST_ORIGIN must be an HTTPS origin without a path")
 
 import httpx
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageStat
 from pypdf import PdfReader
 
 from editor_documents import sample_pdf
@@ -216,7 +216,10 @@ def test_redact_removes_text_covers_it_and_preserves_page_size(client: httpx.Cli
     assert int(response.headers["x-matches-redacted"]) >= 1
     assert len(reader.pages) == 3
     assert "Original line" not in reader.pages[0].extract_text()
-    assert "Keep this line" in reader.pages[1].extract_text()
+    assert all(not page.extract_text().strip() for page in reader.pages)
+    assert b"Original line" not in response.content
+    untouched = ImageChops.difference(render_page(source, 1), render_page(response.content, 1))
+    assert ImageStat.Stat(untouched).mean[0] < 3
     source_image, output_image = render_page(source), render_page(response.content)
     boxes = match_boxes(source, "Original line")
     assert boxes, "the fixture must contain a searchable match"
